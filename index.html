@@ -2143,7 +2143,6 @@ A.chterm=()=>{S.term="";S.grade=null;render();};
 A.chgrade=()=>{S.grade=null;S.student="";S.other=false;S.verified=null;S.pinVal="";S.err="";go("home");};
 A.tgrade=async b=>{setGrade(b.dataset.k);S.status="";if(remote()&&S.tAuth){S.status="جارٍ التحميل…";render();try{await pullAll(S.tcodePlain);S.status="";}catch(e){S.status="تعذّر التحميل";}}render();};
 const _teacher=A.teacher;A.teacher=b=>{if(!S.grade)setGrade("g3");_teacher(b);};
-try{const k=localStorage.getItem("remedial-grade");if(k&&GR[k])setGrade(k);}catch(e){}
 app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const f=A[b.dataset.act];if(f)f(b);});
 render();
 })();
