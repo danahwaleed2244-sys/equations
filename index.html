@@ -518,11 +518,14 @@ function go(view){S.view=view;S.status="";S.confirmClear=false;render();window.s
 
 /* ---------- views ---------- */
 function vGrade(){
- return `<div class="hero"><h1>الخطة العلاجية والإثرائية في الرياضيات</h1></div>
- <p class="sub">اختاري صفّك ثم الفصل للبدء</p>
- ${["2","3"].map(g=>{const ks=Object.keys(GR).filter(k=>GR[k].gk===g);const terms=["1","2"].filter(tm=>ks.some(k=>(GR[k].term||"1")===tm));const btn=k=>`<button class="act ${GR[k].enrich?"gold":"primary"}" data-act="grade" data-k="${k}"><span class="ico">${GR[k].icon}</span><span class="lbl">${GR[k].title}</span><small>${GR[k].label}</small></button>`;
- return `<h3 class="gh">${g==="2"?"الثاني المتوسط":"الثالث المتوسط"}</h3>`+terms.map(tm=>`${terms.length>1?`<h4 class="th">${tm==="1"?"الفترة الأولى":"الفترة الثانية"}</h4>`:""}<div class="actions" style="margin-top:6px">${ks.filter(k=>(GR[k].term||"1")===tm).sort((a,b)=>(GR[a].enrich?1:0)-(GR[b].enrich?1:0)).map(btn).join("")}</div>`).join("");}).join("")}
- <div class="row">${S.student&&S.verified===S.student&&myCerts().some(x=>x.name===S.student&&x.unit===S.grade)?`<button class="btn ghost" data-act="mycert">🏅 عرض شهادتي</button> `:""}<button class="link" data-act="teacher">لوحة المعلمة</button></div>`;
+ const foot=`<div class="row">${S.student&&S.verified===S.student&&myCerts().some(x=>x.name===S.student&&x.unit===S.grade)?`<button class="btn ghost" data-act="mycert">🏅 عرض شهادتي</button> `:""}<button class="link" data-act="teacher">لوحة المعلمة</button></div>`;
+ if(!S.term)return `<div class="hero"><h1>الخطة العلاجية والإثرائية في الرياضيات</h1></div>
+ <p class="sub">اختاري الفترة للبدء</p>
+ <div class="actions" style="margin-top:6px">${[["1","الفترة الأولى","١"],["2","الفترة الثانية","٢"]].map(([t,l,i])=>`<button class="act primary" data-act="term" data-t="${t}"><span class="ico">${i}</span><span class="lbl">${l}</span><small>الخطط العلاجية والإثرائية</small></button>`).join("")}</div>${foot}`;
+ const tm=S.term,btn=k=>`<button class="act ${GR[k].enrich?"gold":"primary"}" data-act="grade" data-k="${k}"><span class="ico">${GR[k].icon}</span><span class="lbl">${GR[k].title}</span><small>${GR[k].label}</small></button>`;
+ const secs=["2","3"].map(g=>{const ks=Object.keys(GR).filter(k=>GR[k].gk===g&&(GR[k].term||"1")===tm).sort((a,b)=>(GR[a].enrich?1:0)-(GR[b].enrich?1:0));return ks.length?`<h3 class="gh">${g==="2"?"الثاني المتوسط":"الثالث المتوسط"}</h3><div class="actions" style="margin-top:6px">${ks.map(btn).join("")}</div>`:"";}).join("");
+ return `<div class="hero"><h1>${tm==="1"?"الفترة الأولى":"الفترة الثانية"}</h1></div>
+ <p class="sub">اختاري صفّك ثم الفصل للبدء <button class="link" data-act="chterm">تغيير الفترة</button></p>${secs}${foot}`;
 }
 function vHome(){
  if(!S.grade)return vGrade();
@@ -1815,7 +1818,7 @@ const GR={
  g3x2:{gk:"3",term:"2",enrich:true,label:"الثالث المتوسط",title:"الإثراء: الدوال والمتباينات والأنظمة",icon:"★",formula:"★ تحدٍّ",trip:"إثراء ثالث متوسط - الفترة الثانية",key:"enrich-g3-p2-v1",STUDENTS:STUDENTS3P2X,SKILLS:SKILLS3X2,SYM:{fn:"ص",inq:"≥",sys:"✕"},ORDER:["fn","inq","sys"],PRE:BANK3X2.map(q=>q.id),POST:[],BANK:BANK3X2,BYID:BYID3X2,G:{}}
 
 };
-function setGrade(k){const g=GR[k];if(!g)return;S.grade=k;STUDENTS=g.STUDENTS;SKILLS=g.SKILLS;SYM=g.SYM;ORDER=g.ORDER;PRE=g.PRE;POST=g.POST;BANK=g.BANK;BYID=g.BYID;G=g.G;TRIP=g.trip;KEY=g.key;
+function setGrade(k){const g=GR[k];if(!g)return;S.grade=k;S.term=g.term||"1";STUDENTS=g.STUDENTS;SKILLS=g.SKILLS;SYM=g.SYM;ORDER=g.ORDER;PRE=g.PRE;POST=g.POST;BANK=g.BANK;BYID=g.BYID;G=g.G;TRIP=g.trip;KEY=g.key;
  const cs=[];STUDENTS.forEach(s=>{if(!cs.includes(s.c))cs.push(s.c);});CLASSES=cs;S.cls="";DB=load();try{localStorage.setItem("remedial-grade",k);}catch(e){}}
 A.pmark=b=>{pMark(b.dataset.n);};
 A.showcert=()=>{S.showCert=S.newCert;S.certBack="";go("cert");};
@@ -1826,6 +1829,8 @@ A.savecert=async()=>{const b=S.certBlob;if(!b)return;const name=`${CERT_T[S.show
  try{const f=new File([b],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:CERT_T[S.showCert.type]});return;}}catch(e){if(e&&e.name==="AbortError")return;}
  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);};
 A.grade=b=>{setGrade(b.dataset.k);S.student="";S.other=false;S.verified=null;S.pinVal="";S.err="";go("home");};
+A.term=b=>{S.term=b.dataset.t;render();};
+A.chterm=()=>{S.term="";S.grade=null;render();};
 A.chgrade=()=>{S.grade=null;S.student="";S.other=false;S.verified=null;S.pinVal="";S.err="";go("home");};
 A.tgrade=async b=>{setGrade(b.dataset.k);S.status="";if(remote()&&S.tAuth){S.status="جارٍ التحميل…";render();try{await pullAll(S.tcodePlain);S.status="";}catch(e){S.status="تعذّر التحميل";}}render();};
 const _teacher=A.teacher;A.teacher=b=>{if(!S.grade)setGrade("g3");_teacher(b);};
