@@ -778,7 +778,8 @@ function vTeacher(){
  const body={over:tOver,students:tStudents,impact:tImpact,questions:tQuestions,follow:tFollow,parents:tParents,data:tData}[(S.role==="viewer"&&S.tab==="parents")?"over":S.tab]();
  return `<div class="dash-top"><h1>${S.role==="viewer"?"نتائج الطالبات":"لوحة المعلمة"}</h1><div class="row" style="margin:0"><select id="fcls" aria-label="الفصل"><option value="">كل الفصول</option>${CLASSES.map(c=>`<option ${S.cls===c?"selected":""}>${c}</option>`).join("")}</select>${remote()?`<button class="btn ghost" data-act="refresh">تحديث</button>`:""}<button class="btn ghost" data-act="tout">خروج</button></div></div>
  <p class="note">${remote()?("متصلة بـ Google Sheets: تظهر نتائج كل الطالبات من أي جهاز."+(S.role==="viewer"?" أنتِ في وضع الاطلاع فقط.":"")):"بيانات هذا الجهاز فقط. لتجميع نتائج الطالبات من جوالاتهن اربطي الأداة بـ Google Sheets."}${S.status&&S.tab!=="data"?` <span class="status">${S.status}</span>`:""}</p>
- <div class="seg gsel">${Object.keys(GR).map(k=>`<button class="${S.grade===k?"on":""}" data-act="tgrade" data-k="${k}">${GR[k].label.replace(" المتوسط","")}: ${GR[k].title}</button>`).join("")}</div>
+ <div class="seg gsel">${[["1","الفترة الأولى"],["2","الفترة الثانية"]].map(t=>`<button class="${(S.tterm||(GR[S.grade]&&GR[S.grade].term)||"1")===t[0]?"on":""}" data-act="tterm" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>
+ <div class="seg gsel">${Object.keys(GR).filter(k=>(GR[k].term||"1")===(S.tterm||(GR[S.grade]&&GR[S.grade].term)||"1")).map(k=>`<button class="${S.grade===k?"on":""}" data-act="tgrade" data-k="${k}">${GR[k].label.replace(" المتوسط","")}: ${GR[k].title}</button>`).join("")}</div>
  <div class="tabs">${TABS.filter(t=>!(t[0]==="parents"&&S.role==="viewer")&&!(GR[S.grade]&&GR[S.grade].enrich&&(t[0]==="impact"||t[0]==="follow"))).map(([k,t])=>`<button class="${S.tab===k?"on":""}" data-act="tab" data-k="${k}">${t}</button>`).join("")}</div>
  <div class="panel">${body}</div>`;
 }
@@ -2141,7 +2142,8 @@ A.grade=b=>{setGrade(b.dataset.k);S.student="";S.other=false;S.verified=null;S.p
 A.term=b=>{S.term=b.dataset.t;render();};
 A.chterm=()=>{S.term="";S.grade=null;render();};
 A.chgrade=()=>{S.grade=null;S.student="";S.other=false;S.verified=null;S.pinVal="";S.err="";go("home");};
-A.tgrade=async b=>{setGrade(b.dataset.k);S.status="";if(remote()&&S.tAuth){S.status="جارٍ التحميل…";render();try{await pullAll(S.tcodePlain);S.status="";}catch(e){S.status="تعذّر التحميل";}}render();};
+A.tterm=b=>{S.tterm=b.dataset.t;const k=Object.keys(GR).find(x=>(GR[x].term||"1")===S.tterm);if(k)A.tgrade({dataset:{k}});};
+A.tgrade=async b=>{setGrade(b.dataset.k);S.tterm=GR[b.dataset.k].term||"1";S.status="";if(remote()&&S.tAuth){S.status="جارٍ التحميل…";render();try{await pullAll(S.tcodePlain);S.status="";}catch(e){S.status="تعذّر التحميل";}}render();};
 const _teacher=A.teacher;A.teacher=b=>{if(!S.grade)setGrade("g3");_teacher(b);};
 app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const f=A[b.dataset.act];if(f)f(b);});
 render();
