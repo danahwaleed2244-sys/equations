@@ -783,7 +783,7 @@ function vTeacher(){
  <div class="panel">${body}</div>`;
 }
 
-function render(){
+function render(){try{const _g=GR[S.grade],_s=document.documentElement.style;if(_g&&_g.pri)_s.setProperty("--primary",_g.pri);else _s.removeProperty("--primary");}catch(e){}
  const v={home:vHome,quiz:vQuiz,result:vResult,trainlist:vTrainList,train:vTrain,teacher:vTeacher,cert:vCert}[S.view];
  document.body.classList.toggle("wide",S.view==="teacher"&&S.tAuth);
  app.innerHTML=v();
@@ -1805,6 +1805,309 @@ const BYID3X2={};BANK3X2.forEach(q=>{BYID3X2[q.id]=q;});
 const STUDENTS3P2=[{n:"أميره بدر المطيري",c:"ثالث/١",h:"dacbddac794c939453f338c8"},{n:"رهام محمد الزهراني",c:"ثالث/١",h:"0493931a75eeb4fc212f7559"},{n:"ريمان نواف الجعيد",c:"ثالث/١",h:"945fa1c21c1ba259c6a8d8ea"},{n:"فاطمه سطام القثامي",c:"ثالث/١",h:"0ee82afca59cbbd7edb9cb2d"},{n:"لانا همام العتيبي",c:"ثالث/١",h:"f7c739d74b0e4a0107f7340c"},{n:"نجلاء محمد العصيمي",c:"ثالث/١",h:"9e30e8df61924dec20054818"},{n:"وسن عادل العتيبي",c:"ثالث/١",h:"b08ac42bdb5f09c40128f2f3"},{n:"وسن عبدالله القثامي",c:"ثالث/١",h:"3af3c84d526bc4789e6bf8b8"},{n:"ألماس منصور العتيبي",c:"ثالث/٢",h:"d103d0b01c68d8512c2a42db"},{n:"رتيل حميد المطيري",c:"ثالث/٢",h:"bcb8415aa366ce40122f7369"},{n:"ريتال عطيه الحارثي",c:"ثالث/٢",h:"d038ce7107e2fc3e21f4469a"},{n:"ريوف بدر العتيبي",c:"ثالث/٢",h:"f12f469e650eb15ca42e096e"}];
 const STUDENTS3P2X=[{n:"ألين عبدالرحمن القثامي",c:"ثالث/١",h:"3b12ff7bcfd6badc94ecd810"},{n:"بيلسان فواز الهذلي",c:"ثالث/١",h:"cb4cddabbe9abf1cc678a1e3"},{n:"تالا سعود الجميعي",c:"ثالث/١",h:"c243e5ff028ce88c805bc193"},{n:"تولين أحمد الجعيد",c:"ثالث/١",h:"28fcca7bc2dffe1643be2172"},{n:"جنى مشعل المطيري",c:"ثالث/١",h:"48790785c004854d72c26802"},{n:"حلا فارس العتيبي",c:"ثالث/١",h:"2674168d79f0f014ef215604"},{n:"دانه صابر القثامي",c:"ثالث/١",h:"8d30613f6ef051a99979c739"},{n:"دعاء عدنان القثامي",c:"ثالث/١",h:"446f5b98ca280bdd398ddfbe"},{n:"ديالا ماجد العتيبي",c:"ثالث/١",h:"7ec2a1faef81e03ca4fbecd7"},{n:"سجى صالح الثبيتي",c:"ثالث/١",h:"28bccc9120aee4b47e1160aa"},{n:"سحر محمد القرني",c:"ثالث/١",h:"7002bdb8d1a061664e33e0da"},{n:"لوليا عاطف العتيبي",c:"ثالث/١",h:"54b42493f65da792532d471f"},{n:"الدانه عيضه القثامي",c:"ثالث/٢",h:"3f9f247eb01dc57fdef77e22"},{n:"تولين خلف الحارثي",c:"ثالث/٢",h:"34b38c67a9e4bfdd3791a232"},{n:"جوري عبدالله القثامي",c:"ثالث/٢",h:"359f7b6530bb9a21c32b674b"},{n:"رند شرف القثامي",c:"ثالث/٢",h:"1b868e8e62925c780556fa62"},{n:"سجى طلال المطيري",c:"ثالث/٢",h:"b6363f080331d6f7ee4dac92"},{n:"غنى محمد القثامي",c:"ثالث/٢",h:"79e9ce930059af847c7f723f"}];
 
+/* ===================== الفترة الثانية: ثاني متوسط ===================== */
+const PCT=n=>`${N(n)}٪`;
+const DEC=x=>`<bdi dir="ltr">${ar(String(x).replace(".","٫"))}</bdi>`;
+const DEG=n=>`${N(n)}°`;
+/* خيارات عددية: القيمة الصحيحة v وقائمة مرشحات [قيمة] تُحوَّل إلى N */
+function numOpts(r,v,cands,fillStep){
+ const seen=[v],out=[];
+ for(const c of cands){if(c==null||!Number.isInteger(c)||seen.includes(c))continue;seen.push(c);out.push(N(c));if(out.length===3)break;}
+ let k=1;const st=fillStep||1;
+ while(out.length<3&&k<40){for(const c of [v+k*st,v-k*st]){if(out.length<3&&!seen.includes(c)&&(v>=0?c>=0:true)){seen.push(c);out.push(N(c));}}k++;}
+ return pack(r,N(v),out);
+}
+function pctOpts(r,v,cands,fillStep){
+ const seen=[v],out=[];
+ for(const c of cands){if(c==null||!Number.isInteger(c)||c<0||seen.includes(c))continue;seen.push(c);out.push(PCT(c));if(out.length===3)break;}
+ let k=1;const st=fillStep||5;
+ while(out.length<3&&k<40){for(const c of [v+k*st,v-k*st]){if(out.length<3&&c>0&&!seen.includes(c)){seen.push(c);out.push(PCT(c));}}k++;}
+ return pack(r,PCT(v),out);
+}
+const NAMES_G=["سلمى","ريم","هيا","نوف","جود","لمى","شهد","غلا"];
+const nameOf=r=>pickOf(r,NAMES_G);
+const CHK=(t,o)=>Object.assign({t},o);
+/* ---------- وحدة: التناسب والتشابه (الفصل ٣) ---------- */
+const SKILLS2P={
+ prop:{name:"العلاقات المتناسبة ومعدل التغير",hint:"تكون العلاقة متناسبة إذا كانت النسبة ص ÷ س ثابتة في كل أزواج الجدول، وتسمى ثابت التناسب. ومعدل التغير = التغير في ص ÷ التغير في س، وإذا كان ثابتاً فالعلاقة خطية."},
+ solve:{name:"حل التناسب",hint:"التناسب معادلة بين نسبتين: أ ÷ ب = جـ ÷ د. نجد الضرب التبادلي: أ × د = ب × جـ، ثم نقسم على معامل المجهول."},
+ sim:{name:"تشابه المضلعات",hint:"المضلعان المتشابهان زواياهما المتناظرة متطابقة وأطوال أضلاعهما المتناظرة متناسبة. النسبة بين طولي ضلعين متناظرين هي عامل المقياس."},
+ scale:{name:"التكبير والتصغير (التمدد)",hint:"عند التمدد بمركز نقطة الأصل وعامل مقياس م نضرب إحداثيي كل نقطة في م. إذا كان م أكبر من ١ فهو تكبير، وإذا كان بين ٠ و١ فهو تصغير."},
+ indirect:{name:"القياس غير المباشر",hint:"المثلثان المتشابهان أضلاعهما المتناظرة متناسبة. اكتبي نسبة طولين معلومين (مثل عصا وظلها) تساوي نسبة طولين متناظرين أحدهما مجهول، ثم حلّي التناسب."}
+};
+const SYM2P={prop:"∝",solve:"=",sim:"△",scale:"×",indirect:"⇅"};
+const ORDER2P=["prop","solve","sim","scale","indirect"];
+const FRQ=(a,b)=>frac(a,b);
+const PROPEQ=(a,b,c,d)=>`${a} ÷ ${b}`;                                  /* غير مستعمل */
+function propTable(r,xs,ys,mode,k,bb){
+ const ks=ys.map((y,i)=>y/xs[i]);
+ const tb=TB("س","ص",xs,ys);
+ if(mode==="prop"){
+  const right=`متناسبة، وثابت التناسب ${N(k)}`;
+  const w=[`غير متناسبة`,`متناسبة، وثابت التناسب ${N(k+1)}`,`متناسبة، وثابت التناسب ${N(k+2)}`,`متناسبة، وثابت التناسب ${FR(1,k)}`];
+  return Object.assign({skill:"prop",prompt:"أي العبارات الآتية تصف العلاقة بين س وص في الجدول؟",eq:tb,steps:[`احسبي ص ÷ س لكل زوج: ${ys.map((y,i)=>`${N(y)} ÷ ${N(xs[i])} = ${N(k)}`).join(" ، ")}`,`النسبة ثابتة، فالعلاقة متناسبة وثابت التناسب ${N(k)}`],chk:CHK("propTab",{xs,ys,prop:true,k})},pack(r,right,uniqStrings(right,w)));
+ }
+ const cand=[ks[0],ks[ks.length-1],(ys[ys.length-1]-ys[0])/(xs[xs.length-1]-xs[0])].map(v=>Number.isInteger(v)?`متناسبة، وثابت التناسب ${N(v)}`:`متناسبة، وثابت التناسب ${FR(Math.round(v*1000),1000)}`);
+ const right="غير متناسبة";
+ return Object.assign({skill:"prop",prompt:"أي العبارات الآتية تصف العلاقة بين س وص في الجدول؟",eq:tb,steps:[`احسبي ص ÷ س لكل زوج: ${ys.map((y,i)=>`${N(y)} ÷ ${N(xs[i])}`).join(" ، ")}`,"النسبة ليست ثابتة، فالعلاقة غير متناسبة"],chk:CHK("propTab",{xs,ys,prop:false})},pack(r,right,uniqStrings(right,cand,[`متناسبة، وثابت التناسب ${N(ys[0])}`,`متناسبة، وثابت التناسب ${N(xs[0])}`])));
+}
+function qRate(r,xs,ys,a){
+ const steps=[`التغير في ص = ${N(ys[1])} − ${ys[0]<0?`(${N(ys[0])})`:N(ys[0])} = ${N(ys[1]-ys[0])}`,`التغير في س = ${N(xs[1])} − ${xs[0]<0?`(${N(xs[0])})`:N(xs[0])} = ${N(xs[1]-xs[0])}`,`معدل التغير = ${N(ys[1]-ys[0])} ÷ ${N(xs[1]-xs[0])} = ${N(a)}`];
+ return Object.assign({skill:"prop",prompt:"ما معدل التغير في الجدول الآتي؟",eq:TB("س","ص",xs,ys),steps,chk:CHK("rate",{xs,ys,a})},numOpts(r,a,[-a,a+1,a-1,ys[0]/xs[0],xs[1]-xs[0],ys[1]-ys[0]]));
+}
+function qMissing(r,k,xs,pos){
+ const ys=xs.map(x=>k*x),shown=ys.map((y,i)=>i===pos?"؟":y),v=ys[pos];
+ const steps=[`ثابت التناسب = ${N(ys[(pos+1)%4])} ÷ ${N(xs[(pos+1)%4])} = ${N(k)}`,`القيمة الناقصة = ${N(k)} × ${N(xs[pos])} = ${N(v)}`];
+ return Object.assign({skill:"prop",prompt:"العلاقة في الجدول متناسبة. ما القيمة الناقصة؟",eq:TB("س","ص",xs,shown),steps,chk:CHK("missing",{xs,ys,pos,v,k})},numOpts(r,v,[v+k,v-k,xs[pos]+k,xs[pos]*(k+1),v+xs[pos]],k));
+}
+const G2P_prop=(r,t)=>{t=T_(r,t,4);
+ if(t===0){const k=ri(r,2,9),st=pickOf(r,[1,2,3]),xs=[st,2*st,3*st,4*st];return propTable(r,xs,xs.map(x=>k*x),"prop",k);}
+ if(t===1){const a=ri(r,2,6),b=ri(r,1,8),xs=pickOf(r,[[1,2,3,4],[2,4,6,8],[1,3,5,7]]);return propTable(r,xs,xs.map(x=>a*x+b),"non");}
+ if(t===2){const a=nz(r,-6,7),b=nz(r,-8,8),x0=ri(r,0,3),d=ri(r,1,3),xs=[x0,x0+d,x0+2*d,x0+3*d];return qRate(r,xs,xs.map(x=>a*x+b),a);}
+ return qMissing(r,ri(r,2,9),pickOf(r,[[1,2,3,4],[2,3,4,5],[2,4,6,8],[3,5,6,9]]),ri(r,0,3));};
+/* حل التناسب */
+function qSolveProp(r,a,b,m,pos){                 /* a/b = (a m)/(b m) مع إخفاء أحد الأربعة */
+ const c=a*m,d=b*m;let top1=N(a),bot1=N(b),top2=N(c),bot2=N(d),x,hidden;
+ if(pos===0){top1="س";x=a;}else if(pos===1){bot1="س";x=b;}else if(pos===2){top2="س";x=c;}else{bot2="س";x=d;}
+ const eq=`${frac(top1,bot1)} = ${frac(top2,bot2)}`;
+ const known={0:[b,c,d,"a"],1:[a,c,d],2:[a,b,d],3:[a,b,c]}[pos];
+ const cross={0:`س × ${N(d)} = ${N(b)} × ${N(c)}`,1:`${N(a)} × ${N(d)} = س × ${N(c)}`,2:`${N(a)} × ${N(d)} = ${N(b)} × س`,3:`${N(a)} × س = ${N(b)} × ${N(c)}`}[pos];
+ const cand={0:[b*c+d,b+c-d,c*d/b,b*c*d],1:[a*c/d,a+d-c,a*d*c,c*d/a],2:[a*d+b,a*b/d,b+d-a,d*a*b],3:[b*c+a,a*c/b,c*b*a,a+c-b]}[pos];
+ const steps=[`استعملي الضرب التبادلي: ${cross}`,`س = ${N(x)}`];
+ return Object.assign({skill:"solve",prompt:"حلّي التناسب الآتي:",eq,steps,chk:CHK("solveProp",{a,b,c,d,pos,x})},numOpts(r,x,cand));
+}
+const WP=[["ثمن $a أقلام $c ريالات. ما ثمن $b أقلام؟","أقلام"],["تقطع سيارة $c كيلومتراً في $a ساعات. كم كيلومتراً تقطع في $b ساعات بالسرعة نفسها؟","ساعات"],["يحتاج إعداد $a أكواب من العصير إلى $c ملاعق سكر. كم ملعقة سكر تلزم لإعداد $b كوباً؟","أكواب"],["يقرأ خالد $c صفحة في $a أيام. كم صفحة يقرأ في $b يوماً بالمعدل نفسه؟","أيام"]];
+function qSolveWord(r,ci,a,k,m){                   /* a وحدة → a*k ؛ b = a*m */
+ const c=a*k,b=a*m,v=b*k,txt=WP[ci][0].replace(/\$a/g,ar(a)).replace(/\$b/g,ar(b)).replace(/\$c/g,ar(c));
+ const steps=[`${txt.split("؟")[0].split(".")[0]}`.length?`اكتبي التناسب: ${frac(N(a),N(c))} = ${frac(N(b),"س")}`:"",`الضرب التبادلي: ${N(a)} × س = ${N(c)} × ${N(b)}`,`س = ${N(v)}`];
+ return Object.assign({skill:"solve",prompt:txt,steps,chk:CHK("solveWord",{a,c,b,v})},numOpts(r,v,[c+b,c*b/ (a||1)+1,b+k,a*b,v+k,v-k],k));
+}
+const G2P_solve=(r,t)=>{t=T_(r,t,5);
+ if(t<4){let a,b,m;do{a=ri(r,1,9);b=ri(r,2,12);m=ri(r,2,6);}while(a===b);return qSolveProp(r,a,b,m,t);}
+ return qSolveWord(r,ri(r,0,3),ri(r,2,5),ri(r,2,9),ri(r,2,6));};
+
+/* ---- تشابه المضلعات ---- */
+const G2P_sim=(r,t)=>{t=T_(r,t,4);
+ if(t===0){const k=ri(r,2,5),a=ri(r,2,6),b=ri(r,a+1,9),p=[a,b,ri(r,b,b+3)];
+  const q=p.map(v=>v*k);
+  const steps=[`عامل المقياس = طول الضلع في المثلث الكبير ÷ طول الضلع المناظر = ${N(q[0])} ÷ ${N(p[0])} = ${N(k)}`];
+  return Object.assign({skill:"sim",prompt:`المثلثان متشابهان. أضلاع الأول ${N(p[0])} ، ${N(p[1])} ، ${N(p[2])} وأضلاع الثاني ${N(q[0])} ، ${N(q[1])} ، ${N(q[2])}. ما عامل المقياس من الأول إلى الثاني؟`,steps,chk:CHK("simFactor",{p,q,k})},numOpts(r,k,[k+1,k-1,p[0],q[0]-p[0],2*k]));}
+ if(t===1){const k=ri(r,2,5),a=ri(r,2,6),b=ri(r,3,9),c=ri(r,2,8),x=b*k;
+  const steps=[`الأضلاع المتناظرة متناسبة: ${frac(N(a),N(a*k))} = ${frac(N(b),"س")}`,`الضرب التبادلي: ${N(a)} × س = ${N(a*k)} × ${N(b)}`,`س = ${N(x)}`];
+  return Object.assign({skill:"sim",prompt:`المضلعان متشابهان. الضلع ${N(a)} في الأول يناظر الضلع ${N(a*k)} في الثاني. ما طول الضلع في الثاني الذي يناظر الضلع ${N(b)} في الأول؟`,steps,chk:CHK("simSide",{a,a2:a*k,b,x})},numOpts(r,x,[b+k,b+a*k-a,a*k+b,b*a,x+k]));}
+ if(t===2){const a=ri(r,2,6),b=ri(r,a+1,8),k=ri(r,2,4);
+  const R=(w,h)=>`${N(w)} × ${N(h)}`;
+  const right=`${R(a,b)} و ${R(a*k,b*k)}`;
+  const w=[`${R(a,b)} و ${R(a*k,b*k+1)}`,`${R(a,b)} و ${R(a*k+1,b*k)}`,`${R(a,b)} و ${R(a+k,b+k)}`];
+  const steps=[`نقارن نسب الأضلاع المتناظرة: ${N(a*k)} ÷ ${N(a)} = ${N(k)} و ${N(b*k)} ÷ ${N(b)} = ${N(k)}`,"النسبتان متساويتان فقط في الزوج الأول، فالمستطيلان متشابهان"];
+  return Object.assign({skill:"sim",prompt:"أي أزواج المستطيلات الآتية (الطول × العرض) متشابهة؟",steps,chk:CHK("simPair",{a,b,k})},pack(r,right,uniqStrings(right,w)));}
+ const k=ri(r,2,4),sides=[ri(r,2,6),ri(r,3,7),ri(r,3,8),ri(r,2,9)],P=sides.reduce((s,v)=>s+v,0),v=P*k;
+ const steps=[`محيط الشكل الأول = ${sides.map(N).join(" + ")} = ${N(P)}`,`المحيطان يتناسبان بعامل المقياس نفسه: ${N(P)} × ${N(k)} = ${N(v)}`];
+ return Object.assign({skill:"sim",prompt:`رباعيان متشابهان، أطوال أضلاع الأول ${sides.map(N).join(" ، ")} وعامل المقياس من الأول إلى الثاني ${N(k)}. ما محيط الثاني؟`,steps,chk:CHK("simPer",{sides,k,v})},numOpts(r,v,[P+k,P*k+k,P*(k+1),v-sides[0],k*sides[0]]));
+};
+/* ---- التمدد ---- */
+const G2P_scale=(r,t)=>{t=T_(r,t,4);
+ if(t===0){const x=nz(r,-5,6),y=nz(r,-5,6),m=ri(r,2,4);
+  const cands=[PT(x*m,y),PT(x,y*m),PT(x+m,y+m),PT(-x*m,-y*m),PT(x*m,y*m+1)];
+  const right=PT(x*m,y*m),wr=uniqStrings(right,[PT(x*m,y),PT(x,y*m),PT(x+m,y+m),PT(-x*m,-y*m)]);
+  const steps=[`نضرب كل إحداثي في عامل المقياس ${N(m)}`,`(${N(x)} × ${N(m)} ، ${N(y)} × ${N(m)}) = ${right}`];
+  return Object.assign({skill:"scale",prompt:`ما إحداثيات صورة النقطة ${PT(x,y)} بعد تمدد مركزه نقطة الأصل وعامل مقياسه ${N(m)}؟`,steps,chk:CHK("dilate",{x,y,m,num:1,den:1})},pack(r,right,wr));}
+ if(t===1){const k=ri(r,2,5),right=FR(1,k),w=[N(k),N(k+1),FR(k+1,k)];
+  const steps=["إذا كان عامل المقياس أكبر من ١ فالتمدد تكبير","وإذا كان بين ٠ و١ فهو تصغير",`${right} أصغر من ١ وأكبر من ٠، فهو تصغير`];
+  return Object.assign({skill:"scale",prompt:"أي عوامل المقياس الآتية ينتج عنه تصغير للشكل؟",steps,chk:CHK("reduce",{k})},pack(r,right,uniqStrings(right,w)));}
+ if(t===2){const k=ri(r,2,4),a=nz(r,-4,4),b=nz(r,-4,4),x=a*k,y=b*k;
+  const right=PT(a,b),wr=uniqStrings(right,[PT(x*k,y*k),PT(a,y),PT(x,b),PT(-a,-b)]);
+  const steps=[`عامل المقياس ${FR(1,k)} فنضرب كل إحداثي فيه (أو نقسم على ${N(k)})`,`(${N(x)} ÷ ${N(k)} ، ${N(y)} ÷ ${N(k)}) = ${right}`];
+  return Object.assign({skill:"scale",prompt:`ما إحداثيات صورة النقطة ${PT(x,y)} بعد تمدد مركزه نقطة الأصل وعامل مقياسه ${FR(1,k)}؟`,steps,chk:CHK("dilate",{x,y,m:1,num:1,den:k})},pack(r,right,wr));}
+ const m=ri(r,2,5),a=nz(r,-4,5),b=nz(r,-4,5),x=a,y=b;
+ const steps=[`عامل المقياس = إحداثي الصورة ÷ إحداثي الأصل = ${N(m*a)} ÷ ${N(a)} = ${N(m)}`];
+ return Object.assign({skill:"scale",prompt:`تمدد مركزه نقطة الأصل نقل النقطة ${PT(a,b)} إلى ${PT(m*a,m*b)}. ما عامل المقياس؟`,steps,chk:CHK("dilFactor",{a,b,m})},numOpts(r,m,[m+1,m-1,m*a-a,m+a,2*m]));
+};
+/* ---- القياس غير المباشر ---- */
+const G2P_indirect=(r,t)=>{t=T_(r,t,4);
+ if(t===0||t===1){const s=ri(r,2,5),h=ri(r,2,6),k=ri(r,2,6),S=s*k,H=h*k;
+  const obj=t===0?["شجرة","ظل الشجرة"]:["عمود إنارة","ظل العمود"];
+  const steps=[`${frac(N(h),N(s))} = ${frac("ع",N(S))}`,`الضرب التبادلي: ${N(s)} × ع = ${N(h)} × ${N(S)}`,`ع = ${N(H)} م`];
+  return Object.assign({skill:"indirect",prompt:`في وقت واحد، كان طول ظل عصا ارتفاعها ${ar(h)} م يساوي ${ar(s)} م، وطول ${obj[1]} ${ar(S)} م. ما ارتفاع ال${obj[0]} بالمتر؟`,steps,chk:CHK("shadow",{h,s,S,H})},numOpts(r,H,[H+k,S+h,h*S,S-s+h,H-k],k));}
+ if(t===2){const a=ri(r,2,6),b=ri(r,3,8),k=ri(r,2,5),x=b*k;
+  const steps=[`المثلثان متشابهان فنسب الأضلاع المتناظرة متساوية: ${frac(N(a),N(a*k))} = ${frac(N(b),"س")}`,`س = ${N(b)} × ${N(a*k)} ÷ ${N(a)} = ${N(x)}`];
+  return Object.assign({skill:"indirect",prompt:`مثلثان متشابهان: ضلع في الأول طوله ${ar(a)} سم يناظر ضلعاً في الثاني طوله ${ar(a*k)} سم. إذا كان ضلع آخر في الأول طوله ${ar(b)} سم، فما طول مناظره في الثاني بالسنتيمتر؟`,steps,chk:CHK("shadow2",{a,a2:a*k,b,x})},numOpts(r,x,[b+k,b+a*k-a,a*k+b,a*b,x-k],k));}
+ const a=ri(r,2,5),k=ri(r,2,6),b=ri(r,2,5),x=b*k+0,A=a*k;
+ const steps=[`${frac(N(a),N(A))} = ${frac(N(b),"س")}`,`الضرب التبادلي: ${N(a)} × س = ${N(A)} × ${N(b)}`,`س = ${N(A*b/a)} م`];
+ return Object.assign({skill:"indirect",prompt:`لقياس عرض بحيرة استُعمل مثلثان متشابهان؛ ضلع في الصغير ${ar(a)} م يناظر ${ar(A)} م في الكبير، وضلع آخر في الصغير ${ar(b)} م. ما طول مناظره في الكبير بالمتر؟`,steps,chk:CHK("shadow2",{a,a2:A,b,x:A*b/a})},numOpts(r,A*b/a,[b+k,A+b,a*b,A*b/a+k,A*b/a-k],k));
+};
+const G2P={prop:G2P_prop,solve:G2P_solve,sim:G2P_sim,scale:G2P_scale,indirect:G2P_indirect};
+const _b2p=mkBank(G2P,ORDER2P,"p2g2a_",4);
+const BANK2P=_b2p.BANK,PRE2P=_b2p.PRE,POST2P=_b2p.POST,BYID2P=Object.fromEntries(BANK2P.map(q=>[q.id,q]));
+
+/* ---------- وحدة: النسبة المئوية (الفصل ٤) ---------- */
+const SKILLS2Q={
+ mental:{name:"النسب المئوية ذهنياً",hint:"احفظي الصور المكافئة: ٪١٠ = ١/١٠ ، ٪٢٠ = ١/٥ ، ٪٢٥ = ١/٤ ، ٪٥٠ = ١/٢ ، ٪٧٥ = ٣/٤. النسبة المئوية كسر مقامه ١٠٠، وتُكتب عشرياً بتحريك الفاصلة منزلتين لليسار."},
+ est:{name:"تقدير النسبة المئوية",hint:"قرّبي النسبة والعدد إلى أعداد متناغمة (متوافقة) سهلة، مثل ٪٤٩ ≈ ٪٥٠ = نصف، ٪٣٣ ≈ ثلث، ٪٢٥ = ربع، ثم احسبي ذهنياً."},
+ eq:{name:"المعادلة المئوية",hint:"الجزء = النسبة المئوية × الكل. حوّلي النسبة إلى كسر عشري أو اعتيادي، ثم اعزلي المجهول: الجزء ، أو النسبة = الجزء ÷ الكل ، أو الكل = الجزء ÷ النسبة."},
+ change:{name:"التغير المئوي",hint:"نسبة التغير المئوي = مقدار التغير ÷ المقدار الأصلي. إن كان المقدار الجديد أكبر فهي زيادة مئوية، وإن كان أصغر فهي نقصان مئوي."},
+ apply:{name:"الخصم والربح والضريبة",hint:"الخصم = النسبة × السعر الأصلي، وسعر البيع بعد الخصم = السعر − الخصم. الربح = ثمن البيع − التكلفة. الضريبة تُضاف إلى السعر. وللبحث عن الأصل اقسمي على نسبة ما تبقى."}
+};
+const SYM2Q={mental:"٪",est:"≈",eq:"=",change:"Δ",apply:"ر"};
+const ORDER2Q=["mental","est","eq","change","apply"];
+const PCTS=[10,20,25,40,50,60,75,80,5,30,70,90];
+const FRQ2=(n,d)=>FR(n,d);
+const G2Q_mental=(r,t)=>{t=T_(r,t,4);
+ if(t===0){const p=pickOf(r,PCTS),right=FR(p,100),w=[FR(100,p),FR(p,10),FR(p,1000),FR(p+5,100)];
+  return Object.assign({skill:"mental",prompt:`ما الكسر الاعتيادي في أبسط صورة الذي يساوي ${PCT(p)}؟`,steps:[`${PCT(p)} تعني ${FR(p,100)} من ١٠٠`,`بعد الاختصار: ${right}`],chk:CHK("pctFrac",{p})},pack(r,right,uniqStrings(right,w)));}
+ if(t===1){const p=pickOf(r,[10,20,25,50,75,40,60,80,30]),W=ri(r,2,12)*20,v=p*W/100;
+  return Object.assign({skill:"mental",prompt:`احسبي ذهنياً: ${PCT(p)} من ${N(W)}`,steps:[`${PCT(p)} = ${FR(p,100)}`,`${FR(p,100)} × ${N(W)} = ${N(v)}`],chk:CHK("pctOf",{p,W,v})},numOpts(r,v,[W-v,W/p*10,v*2,v+W/10,W/10+v]));}
+ if(t===2){const p=ri(r,2,98),right=DEC(p/100),w=[DEC(p/10),DEC(p/1000),DEC(Math.round(p*10)/100)].map(x=>x);
+  const ww=uniqStrings(right,[DEC(p/10),DEC(p),DEC(p/1000),DEC((p+1)/100)].filter(s=>!/NaN/.test(s)));
+  return Object.assign({skill:"mental",prompt:`اكتبي ${PCT(p)} على صورة كسر عشري.`,steps:[`${PCT(p)} = ${FR(p,100)}`,`نحرّك الفاصلة منزلتين إلى اليسار: ${right}`],chk:CHK("pctDec",{p})},pack(r,right,ww));}
+ const p=pickOf(r,[20,25,40,50,60,75,80]),W=ri(r,2,9)*20,v=p*W/100,ans=p;
+ return Object.assign({skill:"mental",prompt:`${N(v)} من ${N(W)} تمثل كم بالمئة؟`,steps:[`النسبة = ${frac(N(v),N(W))} = ${FR(v,W)}`,`${FR(v,W)} = ${PCT(p)}`],chk:CHK("pctIs",{v,W,p})},pctOpts(r,p,[100-p,p+10,p-10,Math.round(W/v)],5));
+};
+const G2Q_est=(r,t)=>{t=T_(r,t,4);
+ const F=[[25,24,26,4],[50,49,51,2],[10,9,11,10],[20,19,21,5],[75,74,76,4/3],[33,32,34,3]];
+ const f=pickOf(r,F),ps=pickOf(r,[f[1],f[2]]);
+ if(f[0]===75){const Wm=ri(r,2,8)*4,W=Wm+pickOf(r,[-1,1]),v=3*Wm/4;return Object.assign({skill:"est",prompt:`قدّري ${PCT(ps)} من ${N(W)} باستعمال الأعداد المتناغمة.`,steps:[`${PCT(ps)} ≈ ${PCT(75)} = ${FR(3,4)} ، و${N(W)} ≈ ${N(Wm)}`,`${FR(3,4)} × ${N(Wm)} = ${N(v)}`],chk:CHK("estimate",{p:75,Wm,v})},numOpts(r,v,[Wm/4,Wm/2,Wm-3,Wm],Wm/4||1));}
+ if(f[0]===33){const Wm=ri(r,2,10)*3,W=Wm+pickOf(r,[-1,1]),v=Wm/3;return Object.assign({skill:"est",prompt:`قدّري ${PCT(ps)} من ${N(W)} باستعمال الأعداد المتناغمة.`,steps:[`${PCT(ps)} ≈ ${PCT(33)} ≈ ${FR(1,3)} ، و${N(W)} ≈ ${N(Wm)}`,`${FR(1,3)} × ${N(Wm)} = ${N(v)}`],chk:CHK("estimate",{p:33,Wm,v})},numOpts(r,v,[Wm/2,Wm/3*2,Wm,v+3],3));}
+ const p=f[0],d=100/p,Wm=ri(r,2,12)*d*(p===10?1:1),W=Wm+pickOf(r,[-2,-1,1,2]).valueOf(),v=Wm/d;
+ return Object.assign({skill:"est",prompt:`قدّري ${PCT(ps)} من ${N(W)} باستعمال الأعداد المتناغمة.`,steps:[`${PCT(ps)} ≈ ${PCT(p)} = ${FR(1,d)} ، و${N(W)} ≈ ${N(Wm)}`,`${FR(1,d)} × ${N(Wm)} = ${N(v)}`],chk:CHK("estimate",{p,Wm,v})},numOpts(r,v,[v*2,Wm-v,v+d,v-1,Wm/d*10],d>1?Math.max(1,Math.round(v/4)):1));
+};
+const CTXQ=[["صف فيه","طالبة"],["مدرسة فيها","طالبة"],["مكتبة فيها","كتاباً"],["مزرعة فيها","شجرة"]];
+const G2Q_eq=(r,t)=>{t=T_(r,t,4);
+ const p=pickOf(r,[5,10,15,20,25,30,35,40,45,50,60,75,80]),k=ri(r,2,14),W=k*20,v=p*W/100,cx=pickOf(r,CTXQ);
+ if(t===0){return Object.assign({skill:"eq",prompt:`${cx[0]} ${N(W)} ${cx[1]}، منهن ${PCT(p)} شاركن في نشاط. كم عدد المشاركات؟`,steps:[`الجزء = النسبة × الكل = ${DEC(p/100)} × ${N(W)}`,`الجزء = ${N(v)}`],chk:CHK("eqPart",{p,W,v})},numOpts(r,v,[W-v,v+p,W/p,v/2+v,p*W/10],Math.max(1,v/5|0)));}
+ if(t===1){return Object.assign({skill:"eq",prompt:`${N(v)} هو كم بالمئة من ${N(W)}؟`,steps:[`${N(v)} = ن × ${N(W)}`,`ن = ${N(v)} ÷ ${N(W)} = ${DEC(p/100)}`,`النسبة = ${PCT(p)}`],chk:CHK("eqPct",{p,W,v})},pctOpts(r,p,[100-p,p+5,p-5,p*2,Math.round(W/v)],5));}
+ if(t===2){return Object.assign({skill:"eq",prompt:`${N(v)} يمثل ${PCT(p)} من عدد. ما العدد؟`,steps:[`${N(v)} = ${DEC(p/100)} × ك`,`ك = ${N(v)} ÷ ${DEC(p/100)} = ${N(W)}`],chk:CHK("eqWhole",{p,W,v})},numOpts(r,W,[v+p,W-v,v*p,W+v,W*2],20));}
+ const Wb=pickOf(r,[20,40,60,80,120,160,200,240,300,400]),pb=pickOf(r,[15,35,45,55,65,85]),vb=Wb*pb/100;
+ if(!Number.isInteger(vb))return G2Q_eq(r,0);
+ return Object.assign({skill:"eq",prompt:`في استبانة شارك فيها ${N(Wb)} شخصاً، أجاب ${PCT(pb)} منهم بنعم. كم عدد من أجابوا بلا؟`,steps:[`من أجابوا بنعم = ${DEC(pb/100)} × ${N(Wb)} = ${N(vb)}`,`من أجابوا بلا = ${N(Wb)} − ${N(vb)} = ${N(Wb-vb)}`],chk:CHK("eqNo",{pb,Wb,v:Wb-vb})},numOpts(r,Wb-vb,[vb,Wb-pb,Wb+vb,vb+pb],5));
+};
+const CH_O=[20,40,50,80,100,120,200,250,400,500],CH_P=[10,20,25,40,50,60,75,80];
+const G2Q_change=(r,t)=>{t=T_(r,t,4);
+ let O,p,ch;do{O=pickOf(r,CH_O);p=pickOf(r,CH_P);ch=O*p/100;}while(!Number.isInteger(ch)||ch<1);
+ const nm=pickOf(r,["سعر كتاب","ثمن حقيبة","عدد طالبات النادي","أجرة التوصيل"]);
+ if(t===0){return Object.assign({skill:"change",prompt:`ارتفع ${nm} من ${N(O)} إلى ${N(O+ch)}. ما نسبة الزيادة المئوية؟`,steps:[`مقدار التغير = ${N(O+ch)} − ${N(O)} = ${N(ch)}`,`النسبة = ${N(ch)} ÷ ${N(O)} = ${DEC(p/100)}`,`الزيادة المئوية = ${PCT(p)}`],chk:CHK("chPct",{O,N2:O+ch,p,up:true})},pctOpts(r,p,[Math.round(ch/(O+ch)*100),100-p,p+10,p-5,2*p],5));}
+ if(t===1){if(p>=100)p=50;return Object.assign({skill:"change",prompt:`انخفض ${nm} من ${N(O)} إلى ${N(O-ch)}. ما نسبة النقصان المئوي؟`,steps:[`مقدار التغير = ${N(O)} − ${N(O-ch)} = ${N(ch)}`,`النسبة = ${N(ch)} ÷ ${N(O)} = ${DEC(p/100)}`,`النقصان المئوي = ${PCT(p)}`],chk:CHK("chPct",{O,N2:O-ch,p,up:false})},pctOpts(r,p,[Math.round(ch/(O-ch)*100),100-p,p+10,p-5,2*p],5));}
+ if(t===2){return Object.assign({skill:"change",prompt:`زاد ${nm} ${PCT(p)}، وكان ${N(O)}. ما المقدار الجديد؟`,steps:[`مقدار الزيادة = ${DEC(p/100)} × ${N(O)} = ${N(ch)}`,`الجديد = ${N(O)} + ${N(ch)} = ${N(O+ch)}`],chk:CHK("chNew",{O,p,v:O+ch})},numOpts(r,O+ch,[ch,O-ch,O+p,O*p/10,O+2*ch],Math.max(1,ch/2|0)));}
+ return Object.assign({skill:"change",prompt:`نقص ${nm} ${PCT(p)}، وكان ${N(O)}. ما المقدار الجديد؟`,steps:[`مقدار النقصان = ${DEC(p/100)} × ${N(O)} = ${N(ch)}`,`الجديد = ${N(O)} − ${N(ch)} = ${N(O-ch)}`],chk:CHK("chNew",{O,p,v:O-ch})},numOpts(r,O-ch,[ch,O+ch,O-p,O*p/10,O-2*ch],Math.max(1,ch/2|0)));
+};
+const ITEMS=["حقيبة","حذاء","فستان","ساعة","دفتر ملاحظات"];
+const G2Q_apply=(r,t)=>{t=T_(r,t,4);
+ const O=pickOf(r,[40,50,80,100,120,150,200,250,300,400,500]),p=pickOf(r,[10,20,25,30,40,50]),it=pickOf(r,ITEMS);
+ const d=O*p/100;if(!Number.isInteger(d))return G2Q_apply(r,t);
+ if(t===0){return Object.assign({skill:"apply",prompt:`سعر ${it} ${N(O)} ريالاً، وعليها خصم ${PCT(p)}. ما مقدار الخصم بالريال؟`,steps:[`الخصم = ${DEC(p/100)} × ${N(O)} = ${N(d)} ريالاً`],chk:CHK("disc",{O,p,v:d})},numOpts(r,d,[O-d,O+d,p,O/p,d*2],Math.max(1,d/5|0)));}
+ if(t===1){return Object.assign({skill:"apply",prompt:`سعر ${it} ${N(O)} ريالاً، وعليها خصم ${PCT(p)}. ما سعرها بعد الخصم؟`,steps:[`الخصم = ${DEC(p/100)} × ${N(O)} = ${N(d)}`,`السعر بعد الخصم = ${N(O)} − ${N(d)} = ${N(O-d)} ريالاً`],chk:CHK("sale",{O,p,v:O-d})},numOpts(r,O-d,[d,O+d,O-p,O-2*d,O*p/10],Math.max(1,d/5|0)));}
+ if(t===2){const S=O+d;return Object.assign({skill:"apply",prompt:`اشترى تاجر ${it} بـ ${N(O)} ريالاً وباعها بـ ${N(S)} ريالاً. ما نسبة الربح المئوية؟`,steps:[`الربح = ${N(S)} − ${N(O)} = ${N(d)}`,`نسبة الربح = ${N(d)} ÷ ${N(O)} = ${DEC(p/100)}`,`الربح المئوي = ${PCT(p)}`],chk:CHK("profit",{O,S,p})},pctOpts(r,p,[Math.round(d/S*100),100-p,p+10,p-5,2*p],5));}
+ const S=O-d;return Object.assign({skill:"apply",prompt:`بعد خصم ${PCT(p)} أصبح ثمن ${it} ${N(S)} ريالاً. ما سعرها قبل الخصم؟`,steps:[`المتبقي من السعر = ${PCT(100-p)} ، أي ${DEC((100-p)/100)} × السعر = ${N(S)}`,`السعر الأصلي = ${N(S)} ÷ ${DEC((100-p)/100)} = ${N(O)} ريالاً`],chk:CHK("orig",{S,p,O})},numOpts(r,O,[S+p,S+d*2,S*2,S+S*p/100|0,O+d],Math.max(1,d/5|0)));
+};
+const G2Q={mental:G2Q_mental,est:G2Q_est,eq:G2Q_eq,change:G2Q_change,apply:G2Q_apply};
+const _b2q=mkBank(G2Q,ORDER2Q,"p2g2b_",4);
+const BANK2Q=_b2q.BANK,PRE2Q=_b2q.PRE,POST2Q=_b2q.POST,BYID2Q=Object.fromEntries(BANK2Q.map(q=>[q.id,q]));
+
+/* ---------- وحدة: الهندسة والاستدلال المكاني (الفصل ٥) ---------- */
+const SKILLS2H={
+ angle:{name:"علاقات الزوايا والمستقيمات",hint:"المتتامتان مجموعهما ٩٠°، والمتكاملتان مجموعهما ١٨٠°. المتقابلتان بالرأس متطابقتان. وعند قطع قاطع لمستقيمين متوازيين تتطابق الزوايا المتناظرة والمتبادلة داخلياً والمتبادلة خارجياً."},
+ poly:{name:"المضلعات والزوايا",hint:"مجموع قياسات الزوايا الداخلية لمضلع عدد أضلاعه ن = (ن − ٢) × ١٨٠°. وفي المضلع المنتظم تتساوى الزوايا، فقياس الواحدة = المجموع ÷ ن."},
+ cong:{name:"تطابق المضلعات",hint:"المضلعان المتطابقان أضلاعهما المتناظرة متطابقة وزواياهما المتناظرة متطابقة. نكتب عبارة التطابق بحيث تظهر الرؤوس المتناظرة بالترتيب نفسه."},
+ sym:{name:"التماثل",hint:"محور التماثل خط يقسم الشكل إلى نصفين متطابقين عند طيّه. والتماثل الدوراني: عدد مرات انطباق الشكل على نفسه خلال دورة كاملة ٣٦٠°، وزاوية الدوران الأولى = ٣٦٠° ÷ عدد مرات الانطباق."},
+ trans:{name:"الانعكاس والانسحاب والدوران",hint:"الانعكاس حول المحور السيني: (س ، ص) ← (س ، ص−)، وحول المحور الصادي: (س ، ص) ← (س− ، ص). الانسحاب يضيف إلى الإحداثيات. الدوران ٩٠° عكس عقارب الساعة حول الأصل: (س ، ص) ← (ص− ، س)، و١٨٠°: (س ، ص) ← (س− ، ص−)."}
+};
+const SYM2H={angle:"∠",poly:"⬠",cong:"≅",sym:"◇",trans:"↻"};
+const ORDER2H=["angle","poly","cong","sym","trans"];
+const DEGS=n=>`${N(n)}°`;
+const G2H_angle=(r,t)=>{t=T_(r,t,4);
+ if(t===0||t===1){const comp=t===0,a=ri(r,comp?10:20,comp?80:160),tot=comp?90:180,v=tot-a;
+  const wr=[tot-a+10,a,tot+a-90+ (comp?0:0),(comp?180:90)-a,v-10,v+5];
+  const cand=uniqStrings(DEGS(v),wr.map(x=>x>0&&Number.isInteger(x)?DEGS(x):null).filter(Boolean));
+  const right=DEGS(v);let fill=1;while(cand.length<3){const c=DEGS(v+5*fill);if(c!==right&&!cand.includes(c)&&v+5*fill>0)cand.push(c);else if(v-5*fill>0&&!cand.includes(DEGS(v-5*fill)))cand.push(DEGS(v-5*fill));fill++;}
+  return Object.assign({skill:"angle",prompt:`${comp?"زاويتان متتامتان":"زاويتان متكاملتان"}، قياس إحداهما ${DEGS(a)}. ما قياس الأخرى؟`,steps:[`مجموع ${comp?"المتتامتين":"المتكاملتين"} = ${N(tot)}°`,`${N(tot)} − ${N(a)} = ${N(v)}°`],chk:CHK("compl",{a,tot,v})},pack(r,right,cand.slice(0,3)));}
+ if(t===2){const rel=pickOf(r,[["متقابلتان بالرأس",1],["متناظرتان",1],["متبادلتان داخلياً",1],["متبادلتان خارجياً",1]]),a=ri(r,4,16)*5+ (r()<.5?0:0),v=a;
+  const tag=rel[0]==="متقابلتان بالرأس"?"في الشكل الناتج عن تقاطع مستقيمين":"قطع قاطع مستقيمين متوازيين،";
+  const w=[180-a,90-a>0?90-a:a+10,a+10,a-10].filter(x=>x>0&&x!==a);
+  return Object.assign({skill:"angle",prompt:`${tag} الزاويتان ∠١ و ∠٢ ${rel[0]}. إذا كان قياس ∠١ = ${DEGS(a)} فما قياس ∠٢؟`,steps:[`الزاويتان ${rel[0]} فهما متطابقتان`,`قياس ∠٢ = ${N(a)}°`],chk:CHK("relEq",{a,v})},pack(r,DEGS(v),uniqStrings(DEGS(v),w.map(DEGS))));}
+ const s=ri(r,5,25),b=pickOf(r,[5,10,15,20,30]),tot=pickOf(r,[90,180]),c=ri(r,2,4);
+ /* c·س + b + س = tot  ← اختيار س صحيح: b = tot − (c+1)·s */
+ let bb=tot-(c+1)*s;if(bb<=0||bb>85){return G2H_angle(r,3);}
+ const e1=`${ar(c)}س`,e2=`س + ${ar(bb)}`;
+ return Object.assign({skill:"angle",prompt:`قياسا زاويتين ${tot===90?"متتامتين":"متكاملتين"} هما (${e1})° و(${e2})°. ما قيمة س؟`,steps:[`المجموع = ${N(tot)}: ${e1} + ${e2} = ${N(tot)}`,`${ar(c+1)}س + ${ar(bb)} = ${N(tot)} ← ${ar(c+1)}س = ${N(tot-bb)}`,`س = ${N(s)}`],chk:CHK("angAlg",{c,bb,tot,s})},numOpts(r,s,[s+1,s-1,tot-bb,(tot-bb)/c,s*2,bb],Math.max(1,s/5|0)));
+};
+const POLYN=[3,4,5,6,8,9,10,12,15,18,20];
+const PNAME={3:"مثلث",4:"رباعي",5:"خماسي",6:"سداسي",8:"ثماني",9:"تساعي",10:"عشاري",12:"ذو ١٢ ضلعاً",15:"ذو ١٥ ضلعاً",18:"ذو ١٨ ضلعاً",20:"ذو ٢٠ ضلعاً"};
+const G2H_poly=(r,t)=>{t=T_(r,t,4);
+ if(t===0){const n=pickOf(r,[5,6,7,8,9,10,12,15]),v=(n-2)*180;
+  return Object.assign({skill:"poly",prompt:`ما مجموع قياسات الزوايا الداخلية لمضلع عدد أضلاعه ${N(n)}؟`,steps:[`المجموع = (ن − ٢) × ١٨٠° = (${N(n)} − ٢) × ١٨٠°`,`= ${N(n-2)} × ١٨٠° = ${N(v)}°`],chk:CHK("sumAng",{n,v})},numOpts(r,v,[n*180,(n-1)*180,(n-2)*90,(n+2)*180,v+180],180));}
+ if(t===1){const n=pickOf(r,[3,4,5,6,8,9,10,12,15,18,20]),v=(n-2)*180/n;if(!Number.isInteger(v))return G2H_poly(r,1);
+  return Object.assign({skill:"poly",prompt:`ما قياس كل زاوية داخلية في المضلع المنتظم الذي عدد أضلاعه ${N(n)}؟`,steps:[`المجموع = (${N(n)} − ٢) × ١٨٠° = ${N((n-2)*180)}°`,`قياس الزاوية الواحدة = ${N((n-2)*180)} ÷ ${N(n)} = ${N(v)}°`],chk:CHK("eachAng",{n,v})},numOpts(r,v,[(n-2)*180,360/n,v-10,v+10,180-360/n*2],5));}
+ if(t===2){const n=pickOf(r,[5,6,7,8,9,10,12]),S=(n-2)*180;
+  return Object.assign({skill:"poly",prompt:`مضلع مجموع قياسات زواياه الداخلية ${N(S)}°. كم ضلعاً له؟`,steps:[`(ن − ٢) × ١٨٠ = ${N(S)}`,`ن − ٢ = ${N(S)} ÷ ١٨٠ = ${N(n-2)}`,`ن = ${N(n)}`],chk:CHK("sides",{S,n})},numOpts(r,n,[n-2,n+1,n-1,S/90,n+2],1));}
+ const quad=r()<.6,tot=quad?360:540,k=quad?3:4,as=[];let left=tot;for(let i=0;i<k;i++){const mx=left-(k-i)*40,a=ri(r,60,Math.min(150,mx));as.push(a);left-=a;}
+ if(left<40||left>170)return G2H_poly(r,3);
+ return Object.assign({skill:"poly",prompt:`${quad?"في رباعي":"في خماسي"} قياسات ${quad?"ثلاث":"أربع"} من زواياه ${as.map(a=>N(a)+"°").join(" ، ")}. ما قياس الزاوية الأخيرة؟`,steps:[`المجموع = ${N(tot)}°`,`مجموع المعلوم = ${N(as.reduce((a,b)=>a+b,0))}°`,`الأخيرة = ${N(tot)} − ${N(tot-left)} = ${N(left)}°`],chk:CHK("lastAng",{as,tot,v:left})},numOpts(r,left,[tot-as[0],180-left,left+10,left-10,tot-left],10));
+};
+const LTR=[["أ","ب","جـ"],["س","ص","ع"],["د","هـ","و"],["ل","م","ن"],["ك","ل","م"],["ح","ط","ي"]];
+const G2H_cong=(r,t)=>{t=T_(r,t,4);
+ const i=ri(r,0,5),j=(i+1+ri(r,0,4))%6,A=LTR[i],B=LTR[j];
+ const tri=L=>`△ ${L.join(" ")}`;
+ if(t===0){const right=tri(B),perms=[[0,2,1],[1,0,2],[2,1,0],[1,2,0],[2,0,1]].map(p=>tri(p.map(k=>B[k])));
+  return Object.assign({skill:"cong",prompt:`إذا كان الرأس ${A[0]} يناظر ${B[0]}، والرأس ${A[1]} يناظر ${B[1]}، والرأس ${A[2]} يناظر ${B[2]}، فأي عبارة تطابق صحيحة؟`,eq:`${tri(A)} ≅ ؟`,steps:["نكتب الرؤوس المتناظرة بالترتيب نفسه",`${tri(A)} ≅ ${right}`],chk:CHK("congStmt",{A,B})},pack(r,`${tri(A)} ≅ ${right}`,perms.slice(0,3).map(p=>`${tri(A)} ≅ ${p}`)));}
+ if(t===1){const a=ri(r,3,12),b=ri(r,3,12),c=ri(r,3,12);
+  return Object.assign({skill:"cong",prompt:`${tri(A)} ≅ ${tri(B)} ، وطول ${A[0]}${A[1]} = ${N(a)} سم، وطول ${A[1]}${A[2]} = ${N(b)} سم. ما طول ${B[1]}${B[2]}؟`,steps:[`الضلعان المتناظران متطابقان: ${A[1]}${A[2]} ≅ ${B[1]}${B[2]}`,`طول ${B[1]}${B[2]} = ${N(b)} سم`],chk:CHK("congSide",{b,v:b})},numOpts(r,b,[a,a+b,c,b+1,b-1],1));}
+ if(t===2){const a=ri(r,30,80),b=ri(r,30,80),c=180-a-b;if(c<20||a===b||a===c||b===c)return G2H_cong(r,2);
+  return Object.assign({skill:"cong",prompt:`${tri(A)} ≅ ${tri(B)} ، وقياس ∠${A[0]} = ${N(a)}°، وقياس ∠${A[1]} = ${N(b)}°. ما قياس ∠${B[2]}؟`,steps:[`قياس ∠${A[2]} = ١٨٠ − ${N(a)} − ${N(b)} = ${N(c)}°`,`∠${B[2]} تناظر ∠${A[2]} فقياسها ${N(c)}°`],chk:CHK("congAng",{a,b,v:c})},numOpts(r,c,[a,b,a+b,180-a,c+10],5));}
+ const a=ri(r,3,9),b=ri(r,a+1,12),k=ri(r,2,3),c=a+b;
+ const R=(w,h)=>`${N(w)} × ${N(h)}`,right=`${R(a,b)} و ${R(a,b)}`;
+ return Object.assign({skill:"cong",prompt:"أي أزواج المستطيلات الآتية (الطول × العرض بالسنتيمتر) متطابقة؟",steps:["المتطابقان لهما الأبعاد نفسها بالضبط (لا مجرد النسبة نفسها)",`${R(a,b)} و ${R(a,b)} أبعادهما واحدة`],chk:CHK("congRect",{a,b,k})},pack(r,right,[`${R(a,b)} و ${R(a*k,b*k)}`,`${R(a,b)} و ${R(a,b+1)}`,`${R(a,b)} و ${R(b,a+1)}`]));
+};
+const SHP=[["مثلث متساوي الأضلاع",3],["مربع",4],["مستطيل ليس مربعاً",2],["مضلع خماسي منتظم",5],["مضلع سداسي منتظم",6],["متوازي أضلاع ليس معيناً ولا مستطيلاً",0],["معين ليس مربعاً",2]];
+const G2H_sym=(r,t)=>{t=T_(r,t,4);
+ if(t===0){const n=pickOf(r,[3,4,5,6,8]);const nm={3:"مثلث متساوي الأضلاع",4:"مربع",5:"مضلع خماسي منتظم",6:"مضلع سداسي منتظم",8:"مضلع ثماني منتظم"}[n];
+  return Object.assign({skill:"sym",prompt:`كم محور تماثل لـ ${nm}؟`,steps:[`في المضلع المنتظم عدد محاور التماثل = عدد أضلاعه`,`${N(n)} محاور`],chk:CHK("lines",{n,v:n})},numOpts(r,n,[n+1,n-1,2*n,2,1],1));}
+ if(t===1){const n=pickOf(r,[3,4,5,6,8,9,10,12]),v=360/n;if(!Number.isInteger(v))return G2H_sym(r,1);
+  return Object.assign({skill:"sym",prompt:`ما زاوية الدوران الأولى التي ينطبق بها المضلع المنتظم ذو ${N(n)} من الأضلاع على نفسه؟`,steps:[`زاوية الدوران الأولى = ٣٦٠° ÷ ${N(n)}`,`= ${N(v)}°`],chk:CHK("rotAng",{n,v})},numOpts(r,v,[n,180-v,180/n,2*v,v+15,v-10],Math.max(5,v/6|0)));}
+ if(t===2){const n=pickOf(r,[4,5,6,8,9,10,12,15]),v=360/n;if(!Number.isInteger(v))return G2H_sym(r,2);
+  return Object.assign({skill:"sym",prompt:`إذا كانت زاوية الدوران الأولى التي ينطبق بها شكل على نفسه ${N(v)}°، فكم مرة ينطبق الشكل على نفسه خلال دورة كاملة (٣٦٠°)؟`,steps:[`عدد مرات الانطباق = ٣٦٠ ÷ ${N(v)}`,`= ${N(n)}`],chk:CHK("rotTimes",{v,n})},numOpts(r,n,[v,n+2,n-1,360-v,n*2],1));}
+ const pool=SHP.filter(s=>true),cnt=[...new Set(SHP.map(s=>s[1]))];
+ const ch=shuffle(r,[3,4,5,6]).slice(0,4).map(c=>SHP.find(s=>s[1]===c));
+ const mx=Math.max(...ch.map(s=>s[1])),right=ch.find(s=>s[1]===mx)[0];
+ return Object.assign({skill:"sym",prompt:"أي الأشكال الآتية له أكبر عدد من محاور التماثل؟",steps:ch.map(s=>`${s[0]}: ${N(s[1])} محاور`),chk:CHK("mostLines",{ch:ch.map(s=>s[0]),mx})},pack(r,right,ch.filter(s=>s[0]!==right).map(s=>s[0])));
+};
+const G2H_trans=(r,t)=>{t=T_(r,t,4);
+ let x=nz(r,-6,6),y=nz(r,-6,6);while(Math.abs(x)===Math.abs(y))y=nz(r,-6,6);
+ if(t===0){const ax=r()<.5,right=ax?PT(x,-y):PT(-x,y),w=ax?[PT(-x,y),PT(-x,-y),PT(y,x)]:[PT(x,-y),PT(-x,-y),PT(y,x)];
+  return Object.assign({skill:"trans",prompt:`ما صورة النقطة ${PT(x,y)} بالانعكاس حول المحور ${ax?"السيني":"الصادي"}؟`,steps:[ax?"الانعكاس حول المحور السيني يعكس إشارة الإحداثي الصادي (ص)":"الانعكاس حول المحور الصادي يعكس إشارة الإحداثي السيني (س)",`الصورة: ${right}`],chk:CHK("refl",{x,y,ax})},pack(r,right,uniqStrings(right,w)));}
+ if(t===1){const dx=nz(r,-5,5),dy=nz(r,-5,5),right=PT(x+dx,y+dy);
+  const dir=`${ar(Math.abs(dx))} وحدات ${dx>0?"إلى اليمين":"إلى اليسار"} و${ar(Math.abs(dy))} وحدات ${dy>0?"إلى الأعلى":"إلى الأسفل"}`;
+  return Object.assign({skill:"trans",prompt:`ما صورة النقطة ${PT(x,y)} بانسحاب ${dir}؟`,steps:[`اليمين واليسار يغيّران س، والأعلى والأسفل يغيّران ص`,`(${N(x)} ${dx>0?"+":"−"} ${ar(Math.abs(dx))} ، ${N(y)} ${dy>0?"+":"−"} ${ar(Math.abs(dy))}) = ${right}`],chk:CHK("tran",{x,y,dx,dy})},pack(r,right,uniqStrings(right,[PT(x-dx,y-dy),PT(x+dx,y-dy),PT(x-dx,y+dy),PT(x+dy,y+dx)])));}
+ if(t===2){const right=PT(-y,x);
+  return Object.assign({skill:"trans",prompt:`ما صورة النقطة ${PT(x,y)} بدوران ٩٠° عكس اتجاه عقارب الساعة حول نقطة الأصل؟`,steps:["الدوران ٩٠° عكس عقارب الساعة حول الأصل: (س ، ص) ← (ص− ، س)",`الصورة: ${right}`],chk:CHK("rot90",{x,y})},pack(r,right,uniqStrings(right,[PT(y,-x),PT(-x,-y),PT(y,x),PT(x,-y)])));}
+ const right=PT(-x,-y);
+ return Object.assign({skill:"trans",prompt:`ما صورة النقطة ${PT(x,y)} بدوران ١٨٠° حول نقطة الأصل؟`,steps:["الدوران ١٨٠° حول الأصل: (س ، ص) ← (س− ، ص−)",`الصورة: ${right}`],chk:CHK("rot180",{x,y})},pack(r,right,uniqStrings(right,[PT(-x,y),PT(x,-y),PT(y,x),PT(-y,x)])));
+};
+const G2H={angle:G2H_angle,poly:G2H_poly,cong:G2H_cong,sym:G2H_sym,trans:G2H_trans};
+const _b2h=mkBank(G2H,ORDER2H,"p2g2c_",4);
+const BANK2H=_b2h.BANK,PRE2H=_b2h.PRE,POST2H=_b2h.POST,BYID2H=Object.fromEntries(BANK2H.map(q=>[q.id,q]));
+
+/* ---------- إثراء ثاني متوسط: الفترة الثانية ---------- */
+const SKILLS2XB={
+ pct:{name:"تحديات النسبة المئوية",hint:"في المسائل المتتابعة لا تجمعي النسب، بل اضربي معاملات التغير (مثل ١٫٢ × ٠٫٨). وللبحث عن الأصل اعكسي العمليات أو اقسمي على المعامل."},
+ prop:{name:"تحديات التناسب والتشابه",hint:"حوّلي المسألة إلى تناسب بين أضلاع متناظرة. ولاحظي أن النسبة بين المحيطين تساوي عامل المقياس، وأن النسبة بين المساحتين تساوي مربع عامل المقياس."},
+ geo:{name:"تحديات الهندسة والتحويلات",hint:"اكتبي المعادلة التي تربط الزوايا (التبادل داخلياً، مجموع زوايا المضلع)، ونفّذي التحويلات خطوة خطوة بالترتيب المطلوب."}
+};
+const SQ2=`<span class=ex><sup>٢</sup><span>سم</span></span>`;
+const BANK2XB=[
+ {id:"z1",skill:"pct",prompt:`ارتفع سعر سلعة ${PCT(20)} ثم خُفّض السعر الجديد ${PCT(20)}. ما أثر التغيرين معاً في السعر الأصلي؟`,opts:[`لم يتغير السعر`,`نقص ${PCT(4)}`,`زاد ${PCT(4)}`,`نقص ${PCT(2)}`],ans:1,steps:[`بعد الزيادة: ١٫٢ × السعر`,`بعد التخفيض: ٠٫٨ × ١٫٢ = ${DEC(0.96)} من السعر`,`النسبة المتبقية ${PCT(96)} ، إذن نقص ${PCT(4)}`]},
+ {id:"z2",skill:"pct",prompt:`خُفّض سعر جهاز ${PCT(20)}، ثم خُفّض السعر الجديد ${PCT(10)} أخرى، فصار ${N(360)} ريالاً. ما السعر الأصلي؟`,opts:[N(450),N(500),N(514),N(400)],ans:1,steps:[`المعامل الكلي = ${DEC(0.8)} × ${DEC(0.9)} = ${DEC(0.72)}`,`${DEC(0.72)} × السعر = ${N(360)}`,`السعر = ${N(360)} ÷ ${DEC(0.72)} = ${N(500)} ريال`]},
+ {id:"z3",skill:"pct",prompt:`${PCT(40)} من طالبات الصف يحببن الرياضيات، و${PCT(25)} من هؤلاء يحببن الهندسة أيضاً. إذا كان عدد من يحببن الهندسة منهن ${N(10)} طالبات، فكم طالبة في الصف؟`,opts:[N(40),N(100),N(25),N(250)],ans:1,steps:[`${PCT(25)} من ${PCT(40)} = ${DEC(0.25)} × ${DEC(0.4)} = ${DEC(0.1)} من الصف`,`${DEC(0.1)} × الصف = ${N(10)}`,`عدد طالبات الصف = ${N(100)}`]},
+ {id:"z4",skill:"prop",prompt:`مستطيل مساحته ${N(24)} ${SQ2}. تمدد مركزه نقطة الأصل وعامل مقياسه ${N(3)}. ما مساحة صورته؟`,opts:[`${N(72)}`,`${N(216)}`,`${N(27)}`,`${N(144)}`],ans:1,steps:[`الطول والعرض يُضربان في ${N(3)}`,`فالمساحة تُضرب في ${N(3)} × ${N(3)} = ${N(9)}`,`${N(24)} × ${N(9)} = ${N(216)} ${SQ2}`]},
+ {id:"z5",skill:"prop",prompt:`محيط مثلث ${N(36)} سم، ومحيط مثلث مشابه له ${N(60)} سم. إذا كان أصغر أضلاع الأول ${N(6)} سم، فما أصغر أضلاع الثاني بالسنتيمتر؟`,opts:[N(8),N(10),N(12),N(9)],ans:1,steps:[`عامل المقياس = ${N(60)} ÷ ${N(36)} = ${FR(5,3)}`,`الضلع المناظر = ${N(6)} × ${FR(5,3)} = ${N(10)} سم`]},
+ {id:"z6",skill:"prop",prompt:`يقطع قطار ${N(360)} كم في ${N(4)} ساعات، وتقطع سيارة ${N(240)} كم في ${N(3)} ساعات. بكم كيلومتراً في الساعة تزيد سرعة القطار على سرعة السيارة؟`,opts:[N(5),N(10),N(15),N(20)],ans:1,steps:[`سرعة القطار = ${N(360)} ÷ ${N(4)} = ${N(90)} كم/ساعة`,`سرعة السيارة = ${N(240)} ÷ ${N(3)} = ${N(80)} كم/ساعة`,`الفرق = ${N(10)}`]},
+ {id:"z7",skill:"geo",prompt:`مضلع منتظم قياس كل زاوية داخلية فيه ${N(150)}°. كم ضلعاً له؟`,opts:[N(10),N(12),N(15),N(8)],ans:1,steps:[`الزاوية الخارجية = ${N(180)} − ${N(150)} = ${N(30)}° ، أو (ن − ٢) × ١٨٠ = ١٥٠ ن`,`١٨٠ ن − ٣٦٠ = ١٥٠ ن ← ٣٠ ن = ٣٦٠`,`ن = ${N(12)}`]},
+ {id:"z8",skill:"geo",prompt:`قطع قاطع مستقيمين متوازيين، فكانت زاويتان متبادلتان داخلياً قياساهما (${ar(3)}س + ${ar(10)})° و(${ar(5)}س − ${ar(30)})°. ما قياس كل منهما؟`,opts:[`${N(70)}°`,`${N(20)}°`,`${N(100)}°`,`${N(110)}°`],ans:0,steps:[`المتبادلتان داخلياً متطابقتان: ${ar(3)}س + ${ar(10)} = ${ar(5)}س − ${ar(30)}`,`${ar(40)} = ${ar(2)}س ← س = ${N(20)}`,`القياس = ${N(3)} × ${N(20)} + ${N(10)} = ${N(70)}°`]},
+ {id:"z9",skill:"geo",prompt:`انعكست النقطة ${PT(2,5)} حول المحور السيني، ثم دُوّرت صورتها ${N(90)}° عكس اتجاه عقارب الساعة حول نقطة الأصل. ما إحداثيات الصورة النهائية؟`,opts:[PT(-5,-2),PT(5,2),PT(-5,2),PT(5,-2)],ans:1,steps:[`الانعكاس حول المحور السيني: ${PT(2,5)} ← ${PT(2,-5)}`,`الدوران ${N(90)}° عكس عقارب الساعة: (س ، ص) ← (ص− ، س)`,`${PT(2,-5)} ← ${PT(5,2)}`]},
+ {id:"z10",skill:"geo",prompt:`النقطة ${PT(1,-2)} خضعت لتمدد مركزه نقطة الأصل وعامل مقياسه ${N(2)}، ثم لتمدد آخر مركزه نقطة الأصل وعامل مقياسه ${N(3)}. ما إحداثيات الصورة النهائية؟`,opts:[PT(5,-10),PT(6,-12),PT(3,-6),PT(6,-6)],ans:1,steps:[`العامل الكلي = ${N(2)} × ${N(3)} = ${N(6)}`,`${PT(1,-2)} ← (${N(1)} × ${N(6)} ، ${N(-2)} × ${N(6)}) = ${PT(6,-12)}`]}
+];
+BANK2XB.forEach((q,i)=>{const c=q.opts[q.ans],idx=shuffle(rng(9100+i*7),[0,1,2,3]);q.opts=idx.map(k=>q.opts[k]);q.ans=q.opts.indexOf(c);});
+const BYID2XB=Object.fromEntries(BANK2XB.map(q=>[q.id,q]));
+
 const GR={
  g2:{gk:"2",label:"الثاني المتوسط",title:"الأعداد النسبية",icon:"٢",formula:`${f("١","٢")} + ${f("١","٤")} = ${f("٣","٤")}`,trip:"الأعداد النسبية",key:"remedial-rational-v1",STUDENTS:STUDENTS2,SKILLS:SKILLS2,SYM:SYM2,ORDER:ORDER2,PRE:PRE2,POST:POST2,BANK:BANK2,BYID:BYID2,G:G2},
  g3:{gk:"3",label:"الثالث المتوسط",title:"المعادلات الخطية",icon:"٣",formula:`${N(2)}س + ${N(3)} = ${N(7)}`,trip:TRIP,key:KEY,STUDENTS,SKILLS,SYM,ORDER,PRE,POST,BANK,BYID,G},
@@ -1816,6 +2119,10 @@ const GR={
  g3i:{gk:"3",term:"2",label:"الثالث المتوسط",title:"المتباينات الخطية",icon:"≥",formula:`${term(2)} + ${N(1)} ${OPS.gt} ${N(5)}`,trip:"المتباينات الخطية - الفترة الثانية",key:"remedial-p2-ineq-v1",STUDENTS:STUDENTS3P2,SKILLS:SKILLS3I,SYM:SYM3I,ORDER:ORDER3I,PRE:PRE3I,POST:POST3I,BANK:BANK3I,BYID:BYID3I,G:G3I},
  g3s:{gk:"3",term:"2",label:"الثالث المتوسط",title:"أنظمة المعادلات الخطية",icon:"✕",formula:`${STD(1,1,5)}`,trip:"أنظمة المعادلات - الفترة الثانية",key:"remedial-p2-systems-v1",STUDENTS:STUDENTS3P2,SKILLS:SKILLS3S,SYM:SYM3S,ORDER:ORDER3S,PRE:PRE3S,POST:POST3S,BANK:BANK3S,BYID:BYID3S,G:G3S},
  g3x2:{gk:"3",term:"2",enrich:true,label:"الثالث المتوسط",title:"الإثراء: الدوال والمتباينات والأنظمة",icon:"★",formula:"★ تحدٍّ",trip:"إثراء ثالث متوسط - الفترة الثانية",key:"enrich-g3-p2-v1",STUDENTS:STUDENTS3P2X,SKILLS:SKILLS3X2,SYM:{fn:"ص",inq:"≥",sys:"✕"},ORDER:["fn","inq","sys"],PRE:BANK3X2.map(q=>q.id),POST:[],BANK:BANK3X2,BYID:BYID3X2,G:{}}
+ ,g2p:{pri:"#0E8A8C",gk:"2",term:"2",label:"الثاني المتوسط",title:"التناسب والتشابه",icon:"∝",formula:`${frac(N(2),N(3))} = ${frac(N(4),N(6))}`,trip:"التناسب والتشابه - الفترة الثانية",key:"remedial-g2-p2-prop-v1",STUDENTS:[],SKILLS:SKILLS2P,SYM:SYM2P,ORDER:ORDER2P,PRE:PRE2P,POST:POST2P,BANK:BANK2P,BYID:BYID2P,G:G2P},
+ g2q:{pri:"#C2327A",gk:"2",term:"2",label:"الثاني المتوسط",title:"النسبة المئوية",icon:"٪",formula:`${PCT(25)} = ${FR(1,4)}`,trip:"النسبة المئوية - الفترة الثانية",key:"remedial-g2-p2-percent-v1",STUDENTS:[],SKILLS:SKILLS2Q,SYM:SYM2Q,ORDER:ORDER2Q,PRE:PRE2Q,POST:POST2Q,BANK:BANK2Q,BYID:BYID2Q,G:G2Q},
+ g2h:{pri:"#6D3FC8",gk:"2",term:"2",label:"الثاني المتوسط",title:"الهندسة والاستدلال المكاني",icon:"∠",formula:`${N(90)}° + ${N(90)}° = ${N(180)}°`,trip:"الهندسة والاستدلال المكاني - الفترة الثانية",key:"remedial-g2-p2-geometry-v1",STUDENTS:[],SKILLS:SKILLS2H,SYM:SYM2H,ORDER:ORDER2H,PRE:PRE2H,POST:POST2H,BANK:BANK2H,BYID:BYID2H,G:G2H},
+ g2x2:{pri:"#D97706",gk:"2",term:"2",enrich:true,label:"الثاني المتوسط",title:"الإثراء: التناسب والنسبة المئوية والهندسة",icon:"★",formula:"★ تحدٍّ",trip:"إثراء ثاني متوسط - الفترة الثانية",key:"enrich-g2-p2-v1",STUDENTS:[],SKILLS:SKILLS2XB,SYM:{pct:"٪",prop:"∝",geo:"∠"},ORDER:["pct","prop","geo"],PRE:BANK2XB.map(q=>q.id),POST:[],BANK:BANK2XB,BYID:BYID2XB,G:{}}
 
 };
 function setGrade(k){const g=GR[k];if(!g)return;S.grade=k;S.term=g.term||"1";STUDENTS=g.STUDENTS;SKILLS=g.SKILLS;SYM=g.SYM;ORDER=g.ORDER;PRE=g.PRE;POST=g.POST;BANK=g.BANK;BYID=g.BYID;G=g.G;TRIP=g.trip;KEY=g.key;
