@@ -147,6 +147,7 @@ body.wide main{max-width:1040px}
 .mtab th,.mtab td{border:1.5px solid var(--line);padding:4px 12px;text-align:center}
 .mtab th{background:var(--grid)}
 .gh{margin:18px 0 0;color:var(--muted);font-size:1rem}
+.th{margin:14px 0 0;color:var(--ink,#1b2150);font-size:.95rem}
 .ng{display:inline-flex;direction:ltr;align-items:center;gap:.06em;unicode-bidi:isolate;vertical-align:middle;white-space:nowrap}
 .ng>.frac{margin:0 .12em}
 .ex{display:inline-flex;direction:ltr;align-items:baseline;unicode-bidi:isolate;white-space:nowrap;vertical-align:baseline}
@@ -519,7 +520,8 @@ function go(view){S.view=view;S.status="";S.confirmClear=false;render();window.s
 function vGrade(){
  return `<div class="hero"><h1>الخطة العلاجية والإثرائية في الرياضيات</h1></div>
  <p class="sub">اختاري صفّك ثم الفصل للبدء</p>
- ${["2","3"].map(g=>`<h3 class="gh">${g==="2"?"الثاني المتوسط":"الثالث المتوسط"}</h3><div class="actions" style="margin-top:6px">${Object.keys(GR).filter(k=>GR[k].gk===g).sort((a,b)=>(GR[a].enrich?1:0)-(GR[b].enrich?1:0)).map(k=>`<button class="act ${GR[k].enrich?"gold":"primary"}" data-act="grade" data-k="${k}"><span class="ico">${GR[k].icon}</span><span class="lbl">${GR[k].title}</span><small>${GR[k].label}</small></button>`).join("")}</div>`).join("")}
+ ${["2","3"].map(g=>{const ks=Object.keys(GR).filter(k=>GR[k].gk===g);const terms=["1","2"].filter(tm=>ks.some(k=>(GR[k].term||"1")===tm));const btn=k=>`<button class="act ${GR[k].enrich?"gold":"primary"}" data-act="grade" data-k="${k}"><span class="ico">${GR[k].icon}</span><span class="lbl">${GR[k].title}</span><small>${GR[k].label}</small></button>`;
+ return `<h3 class="gh">${g==="2"?"الثاني المتوسط":"الثالث المتوسط"}</h3>`+terms.map(tm=>`${terms.length>1?`<h4 class="th">${tm==="1"?"الفترة الأولى":"الفترة الثانية"}</h4>`:""}<div class="actions" style="margin-top:6px">${ks.filter(k=>(GR[k].term||"1")===tm).sort((a,b)=>(GR[a].enrich?1:0)-(GR[b].enrich?1:0)).map(btn).join("")}</div>`).join("");}).join("")}
  <div class="row">${S.student&&S.verified===S.student&&myCerts().some(x=>x.name===S.student&&x.unit===S.grade)?`<button class="btn ghost" data-act="mycert">🏅 عرض شهادتي</button> `:""}<button class="link" data-act="teacher">لوحة المعلمة</button></div>`;
 }
 function vHome(){
@@ -532,9 +534,9 @@ function vHome(){
  <div class="panel">
   <label for="stu">اسم الطالبة</label>
   <select id="stu"><option value="" ${!S.student&&!S.other?"selected":""}>اختاري الاسم</option>${groups}</select>
-  ${S.student?(S.verified===S.student?`<p class="okpin">✓ تم التحقق من الرمز السري</p>`:`<label for="pin" style="margin-top:12px">الرمز السري</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="اكتبي رمزك السري">`):""}
+  ${S.student&&(STUDENTS.find(s=>s.n===S.student)||{}).h?(S.verified===S.student?`<p class="okpin">✓ تم التحقق من الرمز السري</p>`:`<label for="pin" style="margin-top:12px">الرمز السري</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="اكتبي رمزك السري">`):""}
   ${S.err&&S.view==="home"?`<p class="err">${S.err}</p>`:""}
-  ${has?"":`<p class="hint">اختاري اسمك، ثم اكتبي رمزك السري.</p>`}
+  ${has?"":(STUDENTS.length?(STUDENTS.some(s=>s.h)?`<p class="hint">اختاري اسمك، ثم اكتبي رمزك السري.</p>`:`<p class="hint">اختاري اسمك للبدء.</p>`):`<p class="hint">ستُضاف أسماء الطالبات لهذه الخطة قريباً.</p>`)}
  </div>
  ${GR[S.grade]&&GR[S.grade].enrich?`<div class="actions"><button class="act primary" data-act="start" data-kind="pre" ${has?"":"disabled"}><span class="ico">★</span><span class="lbl">بطاقة التحدي</span><small>${pre?`نتيجتك الأولى ${ar(pre.score)} من ${ar(pre.total)}`:"١٠ أسئلة إثرائية"}</small></button></div>`:`<div class="actions">
   <button class="act ${pre?"":"primary"}" data-act="start" data-kind="pre" ${has&&!pre?"":"disabled"}><span class="ico">${pre?"✓":"؟"}</span><span class="lbl">الاختبار القبلي</span><small>${pre?`تم ✓ – نتيجتك ${ar(pre.score)} من ${ar(pre.total)}`:"١٠ أسئلة – مرة واحدة فقط"}</small></button>
@@ -804,7 +806,7 @@ const toEnDigits=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".i
 async function pinHash(name,code){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("pin|"+name+"|"+code));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,24);}
 async function checkPin(){
  if(!S.student)return false; if(S.verified===S.student)return true;
- const st=STUDENTS.find(s=>s.n===S.student); if(!st||!st.h){S.err="اختاري اسمك من القائمة.";render();return false;}
+ const st=STUDENTS.find(s=>s.n===S.student); if(st&&!st.h){S.verified=S.student;S.err="";return true;} if(!st||!st.h){S.err="اختاري اسمك من القائمة.";render();return false;}
  const code=toEnDigits(S.pinVal); if(!code){S.err="اكتبي رمزك السري أولاً.";render();return false;}
  let h=""; try{h=await pinHash(st.n,code);}catch(e){S.err="المتصفح لا يدعم التحقق. افتحي الرابط من Safari أو Chrome.";render();return false;}
  if(h!==st.h){S.err="الرمز السري غير صحيح. تأكدي منه أو اسألي المعلمة.";S.pinVal="";render();return false;}
@@ -1184,13 +1186,633 @@ const BYID2X={};BANK2X.forEach(q=>{BYID2X[q.id]=q;});
 const STUDENTS3X=[{n:"ألين عبدالرحمن القثامي",c:"ثالث/١",h:"3b12ff7bcfd6badc94ecd810",e:"ZzZsI5b7XLdcq5efZQxQiBNV0O2ExBHjrJvDqMlnFC0="},{n:"تالا سعود الجميعي",c:"ثالث/١",h:"c243e5ff028ce88c805bc193",e:"hS5/LP/3vmyQoMuDTgTpvh6wMEzR1OTDMYxFeM2jGjE="},{n:"حلا فارس العتيبي",c:"ثالث/١",h:"2674168d79f0f014ef215604",e:"16SjJvepaIO7XfIB/aX7q5BfG30pVawe2F1yQlta0xs="},{n:"دانه صابر العتيبي",c:"ثالث/١",h:"ddf7b87fea3aa07fcf536b5d",e:"2TyIfnKE5vy61wXEwSvnacYhPfNvQ7SLZBpUVKYbatQ="},{n:"دعاء عدنان القثامي",c:"ثالث/١",h:"446f5b98ca280bdd398ddfbe",e:"aJKFyl6Obk/FogDSUvNGAhRQL/oLvVt+8vV71IGk5A8="},{n:"رونه ملفي البقمي",c:"ثالث/١",h:"6aab8209eb77761aa558faa0",e:"9txoC+UkdEg5VXzY6Qrc2e1Nhb9uQTVcPip5bCMjc60="},{n:"سجى صالح الثبيتي",c:"ثالث/١",h:"28bccc9120aee4b47e1160aa",e:"XD6nWpIrasM0+dF4qrBaXkiqhPeerC7fZLZyUwZ8PuE="},{n:"سحر محمد القرني",c:"ثالث/١",h:"7002bdb8d1a061664e33e0da",e:"Prx8m2t19mnQ6Big8cQGU/Q/e2VsC72lP11Xdq0kbVc="},{n:"لين تركي العصيمي",c:"ثالث/١",h:"c5d3182e30b6c0ce9695cc8a",e:"NSBDZceaUTtAPA7q/HIyLmVUUxab2yZPTk+uqialgEQ="},{n:"تولين خلف الحارثي",c:"ثالث/٢",h:"34b38c67a9e4bfdd3791a232",e:"bOXL/RR5eIRQn+AZuO6dgbUHC3VOFQ+LmyWbdy+VUAc="},{n:"جوري عبدالله القثامي",c:"ثالث/٢",h:"359f7b6530bb9a21c32b674b",e:"HCBPUK80P1mVZwy1AYAXeHJWAVZyEHQIgIvy8jRgnyw="},{n:"رند شرف القثامي",c:"ثالث/٢",h:"1b868e8e62925c780556fa62",e:"yDELTCtdxRf+ohkzxb0lUASUDX7+Qh9Z65jc+L2pDGA="},{n:"سجى طلال المطيري",c:"ثالث/٢",h:"b6363f080331d6f7ee4dac92",e:"dL+Nojk/UGAKeXvLkvofnigNijSFzTqDgvbhKp5NTrg="},{n:"غنى محمد القثامي",c:"ثالث/٢",h:"79e9ce930059af847c7f723f",e:"n2PyHzoF1FC/lA+WwRKFIAmj813hH98SywHle6+gJhs="}];
 const STUDENTS2X=[{n:"جوانا سامي الشمراني",c:"ثاني/٤",h:"a4b711cd996655cbf11fa3b7",e:"RZDk6BJngfVzz5bnqSKnShMD7MXYrAY4i2HdXjhLbds="},{n:"حور حمد القثامي",c:"ثاني/٤",h:"dc95d65f2eda9b019bc8b3e3",e:"ZTFqSySxAAAstYEQ73M54LkZ6bCvGvElvJobZXW02+8="},{n:"ديم فيصل القثامي",c:"ثاني/٤",h:"0341131d0974ee516a0ae0fc",e:"abhDfNUe2g/EJsIhtu7jL9Irfu+3t2u7LrziYoyZbjU="},{n:"ربى صليح القثامي",c:"ثاني/٤",h:"e3955ef6cc46ae15c9e92229",e:"PEh2RV4r+HWgQkTi3ImyzOwWWOUSMDaDB1U2OLc7QnE="},{n:"ريفال متعب المطيري",c:"ثاني/٤",h:"9493cdd55c0cffd8911d794c",e:"tFaSsfpfsuY4e0nOFzWKUmho0oWNrDHv7UdNQ608jyM="},{n:"غدير عبيدالله القثامي",c:"ثاني/٤",h:"c21bb671e4e496f8f8344d4f",e:"B8aRlALdBZ34/f0f+4+a+F3aGvZIa49uYQteRNb+Xeg="},{n:"غنى فواز القثامي",c:"ثاني/٤",h:"dace71c659c405aab79261d1",e:"XFQ+CXUhVS+jWF2Vr0NU4FxVDRD+E/zRp/ADA7Taa9E="},{n:"فيروز محمد القثامي",c:"ثاني/٤",h:"14ccb101a22eb3f82fa58fc5",e:"llXrJ73YyP1E3hWwSwmTopO6Y1C067u3bYC36fFLFQI="}];
 
+/* ===================== الفترة الثانية: ثالث متوسط ===================== */
+/* أدوات مشتركة */
+const SD=s=>[...String(s)].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,7);
+const OPS={gt:"&gt;",ge:"≥",lt:"&lt;",le:"≤"},FLIP={gt:"lt",ge:"le",lt:"gt",le:"ge"};
+const pickOf=(r,a)=>a[Math.floor(r()*a.length)];
+const VARS=["س","ص","ن","م","ك","ل","ع"];
+const fin=(r,o,correct,wrongs,extra)=>{const w=uniqStrings(correct,wrongs,extra||[]);if(w.length<3)throw new Error("few options: "+o.skill+" / "+correct);return Object.assign(o,pack(r,correct,w));};
+const mg=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d;}return[n,d];};
+const CT=(n,d,v)=>{[n,d]=mg(n,d);return d===1?term(n,v):FR(n,d)+v;};                      /* معامل نسبي × متغير */
+const LNx=(mn,md,b,v)=>{v=v||"س";const c=mn===0?"":CT(mn,md,v);if(!c)return N(b);return c+(b?" "+opS(b):"");};
+const EQy=(mn,md,b,x,y)=>`${y||"ص"} = ${LNx(mn,md,b,x)}`;
+const mC=(n,d)=>{[n,d]=mg(n,d);return d===1?N(n):FR(n,d);};                                 /* ميل للكتابة قبل القوس */
+const PSf=(x1,y1,mn,md)=>`ص ${opS(-y1)} = ${mC(mn,md)}(س ${opS(-x1)})`;                  /* ص − ص١ = م(س − س١) */
+const sgnN=n=>n<0?"−":"";
+const RV=(n,d)=>{[n,d]=mg(n,d||1);return d===1?N(n):FV(n,d);};
+/* مجموعة الحل بالصفة المميزة، بدون العبارة «حيث» */
+const BAD=(...x)=>x.some(s=>String(s).includes("\u0000"));
+const SBs=(v,k,c)=>BAD(c)?null:`{ ${v} | ${v} ${OPS[k]} ${c} }`;
+const SBin=(v,lo,k1,k2,hi)=>BAD(lo,hi)?null:`{ ${v} | ${lo} ${OPS[k1]} ${v} ${OPS[k2]} ${hi} }`;
+const SBor=(v,k1,a,k2,b)=>BAD(a,b)?null:`{ ${v} | ${v} ${OPS[k1]} ${a} أو ${v} ${OPS[k2]} ${b} }`;
+const Z=n=>Number.isInteger(n)?N(n):"\u0000";
+const byValI=(cv,cands,fill)=>byVal(cv,cands.filter(c=>Number.isInteger(c[0])),fill);
+const UQ=(c,l,e)=>uniqStrings(c,l.filter(Boolean),(e||[]).filter(Boolean));
+const SBall=v=>`{ ${v} | ${v} عدد حقيقي }`;
+/* مستوى إحداثي مع مستقيمات ص = م س + ب */
+function GRL(lines,pts){
+ const lo=-6,hi=6,c=26,W=(hi-lo)*c,X=x=>(x-lo)*c,Y=y=>(hi-y)*c;
+ let s=`<svg class="grd" viewBox="-20 -14 ${W+40} ${W+30}" width="${Math.min(W+40,340)}" role="img" aria-label="مستوى إحداثي"><g stroke="var(--line)" stroke-width="1">`;
+ for(let v=lo;v<=hi;v++)s+=`<line x1="${X(v)}" y1="0" x2="${X(v)}" y2="${W}"/><line x1="0" y1="${Y(v)}" x2="${W}" y2="${Y(v)}"/>`;
+ s+=`</g><g stroke="currentColor" stroke-width="2"><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${W}"/></g><g fill="currentColor" font-size="11" font-family="inherit" text-anchor="middle">`;
+ for(let v=-6;v<=6;v+=2){if(v===0)continue;const t=v<0?ar(-v)+"−":ar(v);s+=`<text x="${X(v)}" y="${Y(0)+13}">${t}</text><text x="${X(0)-10}" y="${Y(v)+4}">${t}</text>`;}
+ s+=`</g><g fill="currentColor" font-size="15" font-family="inherit"><text x="${W+3}" y="${Y(0)-6}">س</text><text x="${X(0)+6}" y="-2">ص</text></g>`;
+ lines.forEach(L=>{const ends=[];[lo,hi].forEach(x=>{const y=L.m*x+L.b;if(y>=lo-1e-9&&y<=hi+1e-9)ends.push([x,y]);});
+  if(L.m!==0)[lo,hi].forEach(y=>{const x=(y-L.b)/L.m;if(x>lo+1e-9&&x<hi-1e-9)ends.push([x,y]);});
+  if(ends.length<2)return;ends.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const p=ends[0],q=ends[ends.length-1];
+  s+=`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${L.col||"var(--c1)"}" stroke-width="3" stroke-linecap="round"/>`;});
+ (pts||[]).forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5" fill="${p[2]||"var(--c2)"}" stroke="var(--card)" stroke-width="1.5"/>`;});
+ return s+`</svg>`;
+}
+/* خط أعداد لمتباينة: segs = [{a,b,ac,bc}] والنهايات ±Infinity */
+function NLI(segs){
+ const x=v=>30+(v+5)*27;
+ let s=`<svg class="nl" viewBox="0 0 360 64" role="img" aria-label="خط أعداد"><g stroke="currentColor" stroke-width="2" fill="none"><line x1="8" y1="22" x2="352" y2="22"/><path d="M16 15 L6 22 L16 29 M344 15 L354 22 L344 29"/>`;
+ for(let v=-5;v<=6;v++)s+=`<line x1="${x(v)}" y1="15" x2="${x(v)}" y2="29"/>`;
+ s+=`</g><g fill="currentColor" font-size="14" text-anchor="middle" font-family="inherit">`;
+ for(let v=-5;v<=6;v++)s+=`<text x="${x(v)}" y="52">${v<0?ar(-v)+"−":ar(v)}</text>`;
+ s+=`</g>`;
+ segs.forEach(g=>{const xa=g.a===-Infinity?12:x(g.a),xb=g.b===Infinity?348:x(g.b);
+  s+=`<line x1="${xa}" y1="22" x2="${xb}" y2="22" stroke="var(--c2)" stroke-width="6"/>`;
+  if(g.a===-Infinity)s+=`<path d="M20 12 L6 22 L20 32 Z" fill="var(--c2)"/>`;
+  if(g.b===Infinity)s+=`<path d="M340 12 L354 22 L340 32 Z" fill="var(--c2)"/>`;
+  if(g.a!==-Infinity)s+=`<circle cx="${xa}" cy="22" r="7" fill="${g.ac?"var(--c2)":"var(--card)"}" stroke="var(--c2)" stroke-width="3"/>`;
+  if(g.b!==Infinity)s+=`<circle cx="${xb}" cy="22" r="7" fill="${g.bc?"var(--c2)":"var(--card)"}" stroke="var(--c2)" stroke-width="3"/>`;});
+ return s+`</svg>`;
+}
+/* خط أعداد لمتباينة بسيطة س op c */
+const NLs=(k,c)=>NLI(k==="gt"||k==="ge"?[{a:c,b:Infinity,ac:k==="ge"}]:[{a:-Infinity,b:c,bc:k==="le"}]);
+
+/* ---------- ثالث: الدوال الخطية (الفصل ٣) ---------- */
+const SKILLS3L={
+ slint:{name:"الميل والمقطع الصادي والتمثيل البياني",hint:"في الصيغة ص = م س + ب: م هو الميل، وب هو المقطع الصادي (النقطة التي يقطع فيها المستقيم محور الصادات). وإذا لم تكن المعادلة بهذه الصيغة فاعزلي ص أولاً."},
+ wslope:{name:"كتابة المعادلة بصيغة الميل والمقطع",hint:"أوجدي الميل م = (ص٢ − ص١) ÷ (س٢ − س١)، ثم عوّضي إحداثيي إحدى النقطتين في ص = م س + ب لإيجاد ب، ثم اكتبي المعادلة."},
+ ptslope:{name:"صيغة الميل ونقطة",hint:"المستقيم المار بالنقطة (س١ ، ص١) وميله م: ص − ص١ = م(س − س١). انتبهي لإشارتي الطرح عند التعويض، ثم وزّعي لتصلي إلى الصيغة المطلوبة."},
+ parperp:{name:"المستقيمان المتوازيان والمتعامدان",hint:"المستقيمان غير الرأسيين متوازيان إذا تساوى ميلاهما، ومتعامدان إذا كان حاصل ضرب ميليهما −١ (أي أن أحد الميلين مقلوب الآخر بإشارة مخالفة)."},
+ pred:{name:"التطبيقات والتنبؤ الخطي",hint:"حدّدي القيمة الثابتة (المقطع الصادي) ومعدل التغير (الميل)، واكتبي ص = م س + ب، ثم عوّضي قيمة س المطلوبة."}
+};
+const SYM3L={slint:"ص",wslope:"م",ptslope:"( )",parperp:"∥",pred:"↗"};
+const ORDER3L=["slint","wslope","ptslope","parperp","pred"];
+
+/* ميل ومقطع من الصورة القياسية */
+function qSlopeStd(r,A,B,b,ask){                       /* A س + B ص = C ، المقطع الصادي b صحيح */
+ const C=b*B,mn=-A,md=B,sl=mg(mn,md);
+ const eq=STD(A,B,C);
+ const steps=[`اعزلي ص: ${term(B,"ص")} = ${term(-A,"س")} ${opS(C)}`,`اقسمي الطرفين على ${N(B)}: ${EQy(mn,md,b)}`,`الميل = ${RV(mn,md)} ، والمقطع الصادي = ${N(b)}`];
+ if(ask==="m"){
+  const wr=byVal(mn/md,[[A/B,RV(A,B)],[-B/A,RV(-B,A)],[B/A,RV(B,A)],[C/B,N(b)],[-C/A,RV(-C,A)]],k=>[mn/md+k,RV(mn+k*md,md)]);
+  return Object.assign({skill:"slint",prompt:"ما ميل المستقيم الذي معادلته:",eq,steps,chk:{t:"slopeStd",A,B,C}},pack(r,RV(mn,md),wr));}
+ const wr=byVal(b,[[-b,N(-b)],[C,N(C)],[C/A,RV(C,A)],[mn/md,RV(mn,md)]],k=>[b+k,N(b+k)]);
+ return Object.assign({skill:"slint",prompt:"ما المقطع الصادي للمستقيم الذي معادلته:",eq,steps,chk:{t:"icptStd",A,B,C}},pack(r,N(b),wr));
+}
+/* من التمثيل البياني إلى المعادلة */
+function qGraphEq(r,mn,md,b){
+ const m=mn/md,pts=[[0,b],[md,b+mn]];
+ const correct=EQy(mn,md,b);
+ const wrongs=[EQy(-mn,md,b),EQy(mn,md,-b),EQy(md,mn,b),EQy(mn,md,b+(mn>0?1:-1))].filter(s=>s!==correct);
+ const steps=[`يقطع المستقيم محور الصادات عند (٠ ، ${N(b)}) فالمقطع الصادي = ${N(b)}`,`من النقطة (٠ ، ${N(b)}) تحرّكي ${ar(md)} ${md===1?"وحدة":"وحدات"} أفقياً و${ar(Math.abs(mn))} ${Math.abs(mn)===1?"وحدة":"وحدات"} ${mn>0?"إلى الأعلى":"إلى الأسفل"} لتصلي إلى نقطة أخرى، فالميل = ${RV(mn,md)}`,`المعادلة: ${correct}`];
+ return fin(r,{skill:"slint",prompt:"اكتبي معادلة المستقيم الممثل بيانياً بصيغة الميل والمقطع:",eq:GRL([{m,b}],pts),steps,chk:{t:"graphEq",mn,md,b}},correct,wrongs,[EQy(mn,md,b+2),EQy(-mn,md,-b)]);
+}
+/* أي نقطة تقع على المستقيم */
+function qPointOn(r,m,b,x0){
+ const y0=m*x0+b,correct=PT(x0,y0),wr=[];
+ [[x0,y0+1],[y0,x0],[x0,-y0],[-x0,y0],[x0+1,y0],[x0,y0-2],[x0+2,y0],[x0,y0+3]].forEach(p=>{if(m*p[0]+b!==p[1]){const t=PT(p[0],p[1]);if(!wr.includes(t))wr.push(t);}});
+ const steps=[`عوّضي س = ${N(x0)} في المعادلة: ص = ${N(m)} × ${x0<0?`(${N(x0)})`:N(x0)} ${opS(b)}`,`ص = ${N(y0)}، إذن النقطة ${correct} تقع على المستقيم`];
+ return fin(r,{skill:"slint",prompt:"أي النقاط الآتية تقع على المستقيم الذي معادلته:",eq:EQy(m,1,b),steps,chk:{t:"pointOn",m,b,x0}},correct,wr);
+}
+/* كتابة المعادلة من نقطتين */
+function qTwoPts(r,x1,x2,m,b){
+ const y1=m*x1+b,y2=m*x2+b,correct=EQy(m,1,b);
+ const steps=[`الميل م = (${N(y2)} − ${y1<0?`(${N(y1)})`:N(y1)}) ÷ (${N(x2)} − ${x1<0?`(${N(x1)})`:N(x1)}) = ${N(y2-y1)} ÷ ${N(x2-x1)} = ${N(m)}`,`عوّضي النقطة ${PT(x1,y1)}: ${N(y1)} = ${N(m)} × ${x1<0?`(${N(x1)})`:N(x1)} + ب ← ب = ${N(b)}`,`المعادلة: ${correct}`];
+ return fin(r,{skill:"wslope",prompt:"اكتبي بصيغة الميل والمقطع معادلة المستقيم المار بالنقطتين:",eq:`${PT(x1,y1)} ، ${PT(x2,y2)}`,steps,chk:{t:"twoPts",x1,y1,x2,y2,m,b}},correct,[EQy(m,1,-b),EQy(-m,1,b),EQy(m,1,b+m),EQy(m,1,y1)],[EQy(m,1,b+1),EQy(m,1,b-1),EQy(-m,1,-b)]);
+}
+/* الميل ونقطة → ص = م س + ب */
+function qSlopePt(r,m,x1,y1){
+ const b=y1-m*x1,correct=EQy(m,1,b);
+ const steps=[`عوّضي م = ${N(m)} والنقطة ${PT(x1,y1)} في ص = م س + ب: ${N(y1)} = ${N(m)} × ${x1<0?`(${N(x1)})`:N(x1)} + ب`,`${N(y1)} = ${N(m*x1)} + ب ← ب = ${N(b)}`,`المعادلة: ${correct}`];
+ return fin(r,{skill:"wslope",prompt:`اكتبي بصيغة الميل والمقطع معادلة المستقيم المار بالنقطة ${PT(x1,y1)} وميله ${N(m)}:`,steps,chk:{t:"slopePt",m,x1,y1,b}},correct,[EQy(m,1,-b),EQy(m,1,y1),EQy(m,1,y1+m*x1),EQy(-m,1,b)],[EQy(m,1,b+2),EQy(m,1,b-2)]);
+}
+/* ميل كسري ومقطع صادي → معادلة */
+function qFracSlope(r,mn,md,b){
+ const correct=EQy(mn,md,b);
+ const steps=[`ص = م س + ب، م = ${RV(mn,md)}، ب = ${N(b)}`,`المعادلة: ${correct}`];
+ return fin(r,{skill:"wslope",prompt:`اكتبي معادلة المستقيم الذي ميله ${RV(mn,md)} ومقطعه الصادي ${N(b)}:`,steps,chk:{t:"fracSlope",mn,md,b}},correct,[EQy(md,mn,b),EQy(-mn,md,b),EQy(mn,md,-b),EQy(b,1,mn/md===Math.round(mn/md)?mn:mn)],[EQy(mn,md,b+1)]);
+}
+/* صيغة الميل ونقطة */
+function qPSwrite(r,x1,y1,mn,md){
+ const correct=PSf(x1,y1,mn,md),m=mn/md,b0=y1-m*x1;
+ const wr=[];[[-x1,-y1,mn],[x1,-y1,mn],[-x1,y1,mn],[y1,x1,mn],[x1,y1,-mn],[-x1,-y1,-mn]].forEach(([a,b2,mm])=>{
+  if(Math.abs(b2-(mm/md)*a-b0)>1e-9||mm/md!==m){const t=PSf(a,b2,mm,md);if(t!==correct&&!wr.includes(t))wr.push(t);}});
+ const steps=[`الصيغة العامة: ص − ص١ = م(س − س١)`,`عوّضي ص١ = ${N(y1)} ، س١ = ${N(x1)} ، م = ${RV(mn,md)}`,`المعادلة: ${correct}`];
+ if(wr.length<3)throw new Error("psw few");
+ return Object.assign({skill:"ptslope",prompt:`اكتبي بصيغة الميل ونقطة معادلة المستقيم المار بالنقطة ${PT(x1,y1)} وميله ${RV(mn,md)}:`,steps,chk:{t:"psWrite",x1,y1,mn,md}},pack(r,correct,wr));
+}
+/* من صيغة الميل ونقطة إلى الصورة القياسية: ص − ص١ = −(ن/د)(س − س١) */
+function qPSstd(r,x1,y1,n,d){
+ const A=n,B=d,C=n*x1+d*y1,correct=STD(A,B,C);
+ const given=`ص ${opS(-y1)} = ${FR(-n,d)}(س ${opS(-x1)})`;
+ const steps=[`اضربي الطرفين في ${N(d)} للتخلص من الكسر: ${N(d)}(ص ${opS(-y1)}) = ${N(-n)}(س ${opS(-x1)})`,`وزّعي: ${term(d,"ص")} ${opS(-d*y1)} = ${term(-n,"س")} ${opS(n*x1)}`,`انقلي ${term(-n,"س")} إلى الطرف الأيسر والعدد إلى الطرف الأيمن: ${correct}`];
+ return fin(r,{skill:"ptslope",prompt:"اكتبي المعادلة بالصورة القياسية:",eq:given,steps,chk:{t:"psStd",x1,y1,n,d}},correct,[STD(A,B,-C),STD(A,-B,C),STD(B,A,C),STD(A,B,C+d)],[STD(A,B,C+n),STD(-A,B,C)]);
+}
+/* من صيغة الميل ونقطة إلى الميل والمقطع: ص − ص١ = م(س − س١) ، م صحيح */
+function qPSsi(r,x1,y1,m){
+ const b=y1-m*x1,correct=EQy(m,1,b);
+ const given=PSf(x1,y1,m,1);
+ const steps=[`وزّعي: ص ${opS(-y1)} = ${term(m,"س")} ${opS(-m*x1)}`,`أضيفي ${N(y1)} إلى الطرفين: ص = ${term(m,"س")} ${opS(-m*x1)} ${opS(y1)}`,`المعادلة: ${correct}`];
+ return fin(r,{skill:"ptslope",prompt:"اكتبي المعادلة بصيغة الميل والمقطع:",eq:given,steps,chk:{t:"psSi",x1,y1,m,b}},correct,[EQy(m,1,y1+m*x1),EQy(m,1,-b),EQy(m,1,y1-m*x1===b?b+1:y1-m*x1),EQy(-m,1,b)],[EQy(m,1,b+3)]);
+}
+/* مستقيم يوازي مستقيماً معلوماً ويمر بنقطة */
+function qParallel(r,m,c,x1,y1){
+ const b=y1-m*x1,correct=EQy(m,1,b);
+ const steps=[`المستقيمان المتوازيان لهما الميل نفسه، إذن م = ${N(m)}`,`عوّضي النقطة ${PT(x1,y1)}: ${N(y1)} = ${N(m)} × ${x1<0?`(${N(x1)})`:N(x1)} + ب ← ب = ${N(b)}`,`المعادلة: ${correct}`];
+ return fin(r,{skill:"parperp",prompt:`اكتبي بصيغة الميل والمقطع معادلة المستقيم المار بالنقطة ${PT(x1,y1)} والموازي للمستقيم:`,eq:EQy(m,1,c),steps,chk:{t:"parallel",m,c,x1,y1,b}},correct,[EQy(m,1,c),EQy(-m,1,b),EQy(m,1,y1),EQy(m,1,-b)],[EQy(m,1,b+2)]);
+}
+/* مستقيم يعامد مستقيماً معلوماً ويمر بنقطة (الميل الجديد −١/م مع س١ مضاعف لـ م) */
+function qPerp(r,m,c,x1,y1){
+ const [pn,pd]=mg(-1,m),b=y1-(pn*x1)/pd,correct=EQy(pn,pd,b);                 /* b صحيح بالبناء */
+ const steps=[`ميل المستقيم المعطى = ${N(m)}، وميل العمودي عليه = ${RV(-1,m)} (ضرب الميلين = ${N(-1)})`,`عوّضي النقطة ${PT(x1,y1)}: ${N(y1)} = ${RV(pn,pd)} × ${x1<0?`(${N(x1)})`:N(x1)} + ب ← ب = ${N(b)}`,`المعادلة: ${correct}`];
+ return fin(r,{skill:"parperp",prompt:`اكتبي بصيغة الميل والمقطع معادلة المستقيم المار بالنقطة ${PT(x1,y1)} والعمودي على المستقيم:`,eq:EQy(m,1,c),steps,chk:{t:"perp",m,c,x1,y1,b,pn,pd}},correct,[EQy(m,1,y1-m*x1),EQy(-pn,pd,b),EQy(pd,pn,b),EQy(pn,pd,-b)],[EQy(pn,pd,b+1)]);
+}
+/* هل المستقيمان متوازيان أم متعامدان */
+const REL=["متوازيان","متعامدان","منطبقان","لا متوازيان ولا متعامدان"];
+function qRelation(r,l1,l2,rel){                 /* l = {A,B,C} الصورة القياسية أو {mn,md,b} */
+ const show=l=>l.std?STD(l.A,l.B,l.C):EQy(l.mn,l.md,l.b);
+ const sl=l=>l.std?mg(-l.A,l.B):mg(l.mn,l.md);
+ const s1=sl(l1),s2=sl(l2);
+ const correct=REL[rel];
+ const steps=[`ميل المستقيم الأول = ${RV(s1[0],s1[1])}`,`ميل المستقيم الثاني = ${RV(s2[0],s2[1])}`,rel===0?"الميلان متساويان والمقطعان الصاديان مختلفان، فالمستقيمان متوازيان":rel===1?`حاصل ضرب الميلين = ${N(-1)}، فالمستقيمان متعامدان`:"الميلان غير متساويين وحاصل ضربهما لا يساوي −١، فالمستقيمان لا متوازيان ولا متعامدان".replace("−١",N(-1))];
+ return Object.assign({skill:"parperp",prompt:"حدّدي العلاقة بين المستقيمين الآتيين:",eq:`${show(l1)}<br>${show(l2)}`,steps,chk:{t:"relation",l1,l2,rel}},pack(r,correct,REL.filter((_,i)=>i!==rel)));
+}
+/* مسائل حياتية */
+const CTX=[
+ {t:"يدفع المشترك في نادٍ رياضي رسم تسجيل ثابتاً مقداره $b ريالاً، ورسماً شهرياً مقداره $m ريالاً.",u:"شهراً",y:"التكلفة الكلية (ص) بالريال بعد (س) شهراً",sign:1},
+ {t:"يملك سالم في حصّالته $b ريالاً، ويضيف إليها $m ريالاً كل أسبوع.",u:"أسبوعاً",y:"المبلغ في الحصّالة (ص) بالريال بعد (س) أسبوعاً",sign:1},
+ {t:"يتقاضى مندوب مبيعات راتباً ثابتاً مقداره $b ريالاً، ويضاف إليه $m ريالاً عن كل عملية بيع.",u:"عملية بيع",y:"الأجر الكلي (ص) بالريال بعد (س) عملية بيع",sign:1},
+ {t:"خزان فيه $b لتراً من الماء، ويُفرَّغ منه $m لتراً كل دقيقة.",u:"دقيقة",y:"كمية الماء (ص) بالتر بعد (س) دقيقة",sign:-1}
+];
+function qWriteCtx(r,ci,m,b){
+ const c=CTX[ci],mm=c.sign*m,text=c.t.replace("$b",ar(b)).replace("$m",ar(m)),correct=EQy(mm,1,b);
+ const steps=[`القيمة الابتدائية (المقطع الصادي) ب = ${N(b)}`,`معدل التغير (الميل) م = ${N(mm)}`,`المعادلة: ${correct}`];
+ return fin(r,{skill:"pred",prompt:`${text} أي المعادلات الآتية تمثل ${c.y}؟`,steps,chk:{t:"writeCtx",ci,m:mm,b}},correct,[EQy(-mm,1,b),EQy(b,1,m),EQy(mm,1,-b),EQy(mm,1,b+m)],[EQy(mm,1,b*2)]);
+}
+function qPredCtx(r,ci,m,b,n){
+ const c=CTX[ci],mm=c.sign*m,text=c.t.replace("$b",ar(b)).replace("$m",ar(m)),v=mm*n+b;
+ const wr=byVal(v,[[m*n+b,N(m*n+b)],[mm*n-b,N(mm*n-b)],[mm+b,N(mm+b)],[b*n+mm,N(b*n+mm)],[mm*(n+1)+b,N(mm*(n+1)+b)]],k=>[v+k*Math.abs(m),N(v+k*Math.abs(m))]);
+ const steps=[`المعادلة: ${EQy(mm,1,b)}`,`عوّضي س = ${N(n)}: ص = ${N(mm)} × ${N(n)} ${opS(b)}`,`ص = ${N(v)}`];
+ return Object.assign({skill:"pred",prompt:`${text} إذا كانت المعادلة ${EQy(mm,1,b)} تمثل ${c.y}، فكم تكون قيمة ص عندما س = ${N(n)}؟`,steps,chk:{t:"predCtx",m:mm,b,n,v}},pack(r,N(v),wr));
+}
+/* تنبؤ من جدول: نقطتان ثم قيمة بعيدة */
+function qPredTable(r,x1,x2,m,b,xt){
+ const y1=m*x1+b,y2=m*x2+b,v=m*xt+b;
+ const wr=byVal(v,[[m*xt,N(m*xt)],[v+m,N(v+m)],[v-m,N(v-m)],[m*xt-b,N(m*xt-b)],[y2+m*(xt-x2)+b,N(y2+m*(xt-x2)+b)]],k=>[v+k*(Math.abs(m)+1),N(v+k*(Math.abs(m)+1))]);
+ const steps=[`الميل م = (${N(y2)} − ${N(y1)}) ÷ (${N(x2)} − ${N(x1)}) = ${N(m)}`,`ب = ${N(y1)} − ${N(m)} × ${N(x1)} = ${N(b)}، فالمعادلة ${EQy(m,1,b)}`,`عندما س = ${N(xt)}: ص = ${N(m)} × ${N(xt)} ${opS(b)} = ${N(v)}`];
+ return Object.assign({skill:"pred",prompt:"يبيّن الجدول عدد الكتب (ص) في مكتبة مدرسة بعد (س) سنة من افتتاحها. إذا استمرت الزيادة بالمعدل نفسه فكم كتاباً تتوقعين أن تحتوي المكتبة بعد "+ar(xt)+" سنة؟",eq:TB("س","ص",[x1,x2],[y1,y2]),steps,chk:{t:"predTable",x1,y1,x2,y2,xt,v}},pack(r,N(v),wr));
+}
+
+function qTwoPtsFrac(r,x1,mn,md,b){            /* x1 مضاعف لـ md */
+ const y1=mn*x1/md+b,x2=x1+md,y2=y1+mn,correct=EQy(mn,md,b);
+ const steps=[`الميل م = (${N(y2)} − ${y1<0?`(${N(y1)})`:N(y1)}) ÷ (${N(x2)} − ${x1<0?`(${N(x1)})`:N(x1)}) = ${RV(mn,md)}`,`عوّضي النقطة ${PT(x1,y1)} لإيجاد ب: ب = ${N(b)}`,`المعادلة: ${correct}`];
+ return fin(r,{skill:"wslope",prompt:"اكتبي بصيغة الميل والمقطع معادلة المستقيم المار بالنقطتين:",eq:`${PT(x1,y1)} ، ${PT(x2,y2)}`,steps,chk:{t:"twoPts",x1,y1,x2,y2,m:mn/md,b}},correct,[EQy(md,mn,b),EQy(-mn,md,b),EQy(mn,md,-b),EQy(mn,md,y1)],[EQy(mn,md,b+1)]);
+}
+function qPick(r,perp,m,c,x1,y1){                    /* أي المعادلات توازي / تعامد */
+ let pn=m,pd=1;if(perp){[pn,pd]=mg(-1,m);}
+ const b=perp?(y1-(pn*x1)/pd):y1-m*x1,correct=EQy(pn,pd,b);
+ const wr=perp?[EQy(m,1,b),EQy(-m,1,b),EQy(pd,pn,b),EQy(-pn,pd,b)]:[EQy(-m,1,b),EQy(m,1,c===b?b+1:c),EQy(1,m,b),EQy(m,1,-b)];
+ const steps=perp?[`ميل المستقيم المعطى = ${N(m)}، فميل العمودي عليه = ${RV(-1,m)}`,`المستقيم المار بالنقطة ${PT(x1,y1)} وميله ${RV(pn,pd)} معادلته ${correct}`]:[`المتوازيان لهما الميل نفسه = ${N(m)}`,`عوّضي النقطة ${PT(x1,y1)} فتحصلين على ب = ${N(b)}: ${correct}`];
+ return fin(r,{skill:"parperp",prompt:`أي المعادلات الآتية تمثل المستقيم المار بالنقطة ${PT(x1,y1)} و${perp?"العمودي":"الموازي"} على المستقيم ${EQy(m,1,c)}؟`,steps,chk:{t:perp?"pickPerp":"pickPar",m,c,x1,y1,b,pn,pd}},correct,wr,[EQy(pn,pd,b+1)]);
+}
+function qPredRev(r,ci,m,b,x){
+ const c=CTX[ci],mm=c.sign*m,text=c.t.replace("$b",ar(b)).replace("$m",ar(m)),v=mm*x+b;
+ const wr=byValI(x,[[(v+b)/mm,N((v+b)/mm)],[v/mm,N(v/mm)],[v-b,N(v-b)],[(v-b)*mm,N((v-b)*mm)]],k=>[x+k,N(x+k)]);
+ const steps=[`المعادلة: ${EQy(mm,1,b)}`,`عوّضي ص = ${N(v)}: ${N(v)} = ${N(mm)}س ${opS(b)}`,`${N(mm)}س = ${N(v-b)} ← س = ${N(x)}`];
+ return Object.assign({skill:"pred",prompt:`${text} إذا كانت المعادلة ${EQy(mm,1,b)} تمثل ${c.y}، فما قيمة س عندما ص = ${N(v)}؟`,steps,chk:{t:"predRev",m:mm,b,x,v}},pack(r,N(x),wr));
+}
+const T_=(r,t,n)=>t==null?Math.floor(r()*n):((t%n)+n)%n;
+const MD=r=>{let mn=nz(r,-4,4),md=pickOf(r,[1,2,3,4]);const g=gcd(mn,md);return[mn/g,md/g];};
+const G3L={
+ slint(r,t){t=T_(r,t,4);
+  if(t===0||t===1){const B=ri(r,1,4),A=nz(r,-6,6),b=nz(r,-6,6);return qSlopeStd(r,A,B,b,t===0?"m":"b");}
+  if(t===2){const md=pickOf(r,[1,1,2]);let mn;do{mn=nz(r,-3,3);}while(md===2&&mn%2===0);const b=nz(r,-3,3);return qGraphEq(r,mn,md,b);}
+  const m=nz(r,-4,4),b=nz(r,-6,6),x0=nz(r,-4,4);return qPointOn(r,m,b,x0);},
+ wslope(r,t){t=T_(r,t,4);
+  if(t===0){const x1=nz(r,-5,2),x2=x1+ri(r,2,5),m=nz(r,-4,4),b=nz(r,-7,7);return qTwoPts(r,x1,x2,m,b);}
+  if(t===1)return qSlopePt(r,nz(r,-5,5),nz(r,-5,5),nz(r,-7,7));
+  if(t===2){const [mn,md]=MD(r);return qFracSlope(r,mn,md===1?1:md,nz(r,-7,7)===0?1:nz(r,-7,7));}
+  const md=pickOf(r,[2,3]);let mn;do{mn=nz(r,-4,4);}while(mn%md===0);const x1=md*nz(r,-2,2);return qTwoPtsFrac(r,x1,mn,md,nz(r,-6,6));},
+ ptslope(r,t){t=T_(r,t,4);
+  if(t===0){let x1,y1;do{x1=nz(r,-6,6);y1=nz(r,-6,6);}while(Math.abs(x1)===Math.abs(y1));return qPSwrite(r,x1,y1,pickOf(r,[2,3,4,5,-2,-3,-4,-5]),1);}
+  if(t===1){const md=pickOf(r,[2,3,4]);let mn,x1,y1;do{mn=nz(r,-5,5);}while(gcd(mn,md)!==1);do{x1=nz(r,-6,6);y1=nz(r,-6,6);}while(Math.abs(x1)===Math.abs(y1));return qPSwrite(r,x1,y1,mn,md);}
+  if(t===2)return qPSsi(r,nz(r,-5,5),nz(r,-6,6),nz(r,-4,4));
+  const d=pickOf(r,[2,3,4,5]);let n;do{n=nz(r,1,6);}while(gcd(n,d)!==1);return qPSstd(r,nz(r,-5,5),nz(r,-5,5),n,d);},
+ parperp(r,t){t=T_(r,t,5);
+  if(t===0)return qParallel(r,nz(r,-5,5),nz(r,-6,6),nz(r,-5,5),nz(r,-6,6));
+  if(t===1){const m=pickOf(r,[2,3,4,5,-2,-3,-4,-5]);const x1=m*nz(r,-2,2)===0?m:m*nz(r,-2,2);return qPerp(r,m,nz(r,-6,6),x1,nz(r,-6,6));}
+  if(t===2){const rel=pickOf(r,[0,0,1,1,3]);let l1,l2;const m=nz(r,-4,4),b1=nz(r,-5,5),b2=b1+nz(r,1,4);
+   if(rel===0){l1={mn:m,md:1,b:b1};l2=r()<0.5?{mn:m,md:1,b:b2}:{std:true,A:-m,B:1,C:b2};}
+   else if(rel===1){const [mn,md]=MD(r);l1={mn,md,b:b1};l2={std:true,A:md,B:mn,C:nz(r,-8,8)};}
+   else{l1={mn:m,md:1,b:b1};l2={mn:m+pickOf(r,[1,2,-1,-2])||m+1,md:1,b:b2};if(l2.mn===m)l2.mn=m+3;if(l2.mn*m===-1)l2.mn=m+4;}
+   if(l2.std&&l2.B<0){l2={std:true,A:-l2.A,B:-l2.B,C:-l2.C};}
+   return qRelation(r,l1,l2,rel);}
+  if(t===3){const m=nz(r,-4,4);return qPick(r,false,m,nz(r,-5,5),nz(r,-4,4),nz(r,-6,6));}
+  const m=pickOf(r,[2,3,4,-2,-3,-4]);return qPick(r,true,m,nz(r,-5,5),m*pickOf(r,[-1,1,2]),nz(r,-6,6));},
+ pred(r,t){t=T_(r,t,4);const ci=ri(r,0,3);
+  const m=ci===3?pickOf(r,[10,15,20,25]):pickOf(r,[5,10,12,15,20,25]),b=ci===3?pickOf(r,[200,300,400,500]):pickOf(r,[40,50,60,80,100,120,150]);
+  if(t===0)return qWriteCtx(r,ci,m,b);
+  if(t===1)return qPredCtx(r,ci,m,b,ri(r,6,12));
+  if(t===2){const x1=ri(r,1,3),x2=x1+ri(r,2,4),mm=pickOf(r,[20,30,40,50]),bb=pickOf(r,[100,150,200,250]);return qPredTable(r,x1,x2,mm,bb,ri(r,8,15));}
+  return qPredRev(r,ci,m,b,ri(r,4,12));}
+};
+function mkBank(Gx,order,prefix,per){
+ const bank=[],pre=[],post=[];
+ order.forEach(sk=>{for(let i=0;i<per;i++){
+  let q,tries=0;for(;;){try{q=Gx[sk](rng(SD(prefix+sk+i+"_"+tries)),i);break;}catch(e){if(++tries>40)throw e;}}
+  q.id=prefix+sk+i;bank.push(q);(i<2?pre:post).push(q.id);}});
+ /* ترتيب المحك: أسئلة كل مهارة متباعدة */
+ const mix=a=>{const out=[];const n=order.length;for(let i=0;i<a.length/n;i++)for(let j=0;j<n;j++)out.push(a[j*(a.length/n)+i]);return out;};
+ return{BANK:bank,PRE:mix(pre),POST:mix(post)};
+}
+const B3L=mkBank(G3L,ORDER3L,"l",4);
+const BANK3L=B3L.BANK,PRE3L=B3L.PRE,POST3L=B3L.POST,BYID3L={};BANK3L.forEach(q=>{BYID3L[q.id]=q;});
+
+/* ---------- ثالث: المتباينات الخطية (الفصل ٤) ---------- */
+const SKILLS3I={
+ iadd:{name:"حل المتباينات بالجمع أو الطرح وتمثيلها",hint:"أضيفي العدد نفسه إلى طرفي المتباينة أو اطرحيه منهما فيبقى اتجاه المتباينة كما هو. ثم اكتبي الحل بالصفة المميزة { س | … }. الدائرة المفرغة ○ تعني أن العدد ليس من الحل (> أو <)، والمملوءة ● تعني أنه من الحل (≥ أو ≤)."},
+ imul:{name:"حل المتباينات بالضرب أو القسمة",hint:"عند ضرب طرفي المتباينة أو قسمتهما على عدد موجب يبقى اتجاه المتباينة، وعند الضرب أو القسمة على عدد سالب ينعكس اتجاهها."},
+ imulti:{name:"المتباينات المتعددة الخطوات",hint:"وزّعي أولاً إن وُجدت أقواس، ثم اجمعي الحدود المتشابهة، ثم اجعلي حدود س في طرف والأعداد في الطرف الآخر. وإذا انتهيتِ بعبارة صحيحة دائماً فالحل جميع الأعداد الحقيقية، وإذا انتهيتِ بعبارة خاطئة فالحل المجموعة الخالية ∅."},
+ icomp:{name:"المتباينات المركبة",hint:"في المتباينة المركبة بـ «و» يكون الحل تقاطع الحلين، وفي المركبة بـ «أو» يكون الحل اتحادهما. وفي المركبة من ثلاثة أطراف طبّقي كل خطوة على الأطراف الثلاثة، وإذا ضربتِ أو قسمتِ على سالب فاعكسي الاتجاهين."},
+ iabs:{name:"المتباينات التي تتضمن القيمة المطلقة",hint:"| س | < ع تعني − ع < س < ع (و)، و| س | > ع تعني س < − ع أو س > ع (أو). وإذا كان الطرف الآخر سالباً فالقيمة المطلقة لا تكون أصغر منه أبداً (∅)، وتكون أكبر منه دائماً (جميع الأعداد الحقيقية)."}
+};
+const SYM3I={iadd:"+",imul:"×",imulti:"≥",icomp:"<<",iabs:"| |"};
+const ORDER3I=["iadd","imul","imulti","icomp","iabs"];
+const KO=["gt","ge","lt","le"];
+const AL=(a,b)=>`${a} ${OPS[b]}`;
+const VS=(v)=>v;
+const EMPTY="∅";
+const NLq=(k,c)=>NLs(k,c);
+/* تعبير: ك س ± ع */
+const ST=(a,v)=>a===1?v:a===-1?term(-1,v):term(a,v);
+const FSx=(a,v)=>a>0?frac(v,ar(a)):`<span class="ng">${frac(v,ar(-a))}<span>−</span></span>`;        /* س ÷ أ كسر */
+const INQ=(lhs,k,rhs)=>`${lhs} ${OPS[k]} ${rhs}`;
+/* خيارات الحل البسيط: نفس c مع الاتجاه والقيمة */
+function simpleOpts(v,k,c,extraC){
+ const f=(kk,cc)=>SBs(v,kk,N(cc));
+ const correct=f(k,c);
+ const w=[f(FLIP[k],c),f(k,-c),f(FLIP[k],-c)];
+ (extraC||[]).forEach(cc=>{w.push(f(k,cc));w.push(f(FLIP[k],cc));});
+ return{correct,wrongs:UQ(correct,w,[f(k,c+1),f(k,c-1)])};
+}
+function qIAdd(r,v,a,b,k,sub){                 /* v + a ⋚ b  أو v − a ⋚ b ؛ الحل v ⋚ b − a أو b + a */
+ const lhs=`${v} ${opS(sub?-a:a)}`,rhs=N(b),c=sub?b+a:b-a;
+ const {correct,wrongs}=simpleOpts(v,k,c,[sub?b-a:b+a]);
+ const steps=[`${sub?"أضيفي":"اطرحي"} ${N(a)} ${sub?"إلى":"من"} الطرفين`,`${v} ${OPS[k]} ${N(c)}`,`الحل: ${correct}`];
+ return Object.assign({skill:"iadd",prompt:"حلّي المتباينة الآتية:",eq:INQ(lhs,k,rhs),steps,chk:{t:"simple",k,c,v}},pack(r,correct,wrongs));
+}
+function qIGraph(r,k,c){
+ const f=(kk,cc)=>SBs("س",kk,N(cc)),correct=f(k,c);
+ const w=UQ(correct,[f(FLIP[k],c),f(k.endsWith("e")?k.slice(0,2)==="ge"?"gt":"lt":(k==="gt"?"ge":"le"),c),f(k,-c)],[f(FLIP[k]==="gt"?"ge":FLIP[k]==="lt"?"le":FLIP[k]==="ge"?"gt":"lt",c)]);
+ const kind=(k==="ge"||k==="le")?"الدائرة مملوءة، أي أن العدد "+N(c)+" من الحل":"الدائرة مفرغة، أي أن العدد "+N(c)+" ليس من الحل";
+ const dir=(k==="gt"||k==="ge")?"يمين العدد (الأكبر)":"يسار العدد (الأصغر)";
+ return Object.assign({skill:"iadd",prompt:"أي المتباينات الآتية يمثل الحل المرسوم على خط الأعداد؟",eq:NLs(k,c),steps:[`${kind}`,`التظليل إلى ${dir}`,`الحل: ${correct}`],chk:{t:"simple",k,c,v:"س"}},pack(r,correct,w));
+}
+function qIPhrase(r,k,c,add){                    /* ترجمة عبارة لفظية */
+ const words={gt:"أكبر من",ge:"لا يقل عن",lt:"أصغر من",le:"لا يزيد على"};
+ const text=`عدد مضافاً إليه ${ar(add)} ${words[k]} ${ar(c+add)}`;
+ const f=(kk,cc,aa)=>`${aa?`س + ${N(aa)}`:"س"} ${OPS[kk]} ${N(cc)}`;
+ const correct=f(k,c+add,add),w=UQ(correct,[f(FLIP[k],c+add,add),f(k,c+add-add,add),f(k,c+add,-add),f(FLIP[k],c,add)],[f(k,c,0)]);
+ return Object.assign({skill:"iadd",prompt:`اكتبي المتباينة التي تعبّر عن العبارة: «${text}»`,steps:[`«${words[k]}» تُكتب ${OPS[k]}`,`عدد مضافاً إليه ${ar(add)} ← س + ${N(add)}`,`المتباينة: ${correct}`],chk:{t:"phrase",k,c:c+add,add}},pack(r,correct,w));
+}
+function qIMul(r,v,a,k,c,form){                 /* a v ⋚ b  أو  v/a ⋚ b */
+ let lhs,b,steps,flip=a<0;
+ if(form===0){b=a*c;lhs=ST(a,v);steps=[`اقسمي الطرفين على ${N(a)}${flip?`، وبما أن ${N(a)} سالب فاعكسي اتجاه المتباينة`:""}`,`${v} ${OPS[flip?FLIP[k]:k]} ${N(c)}`];}
+ else{b=c/a;lhs=FSx(a,v);if(!Number.isInteger(b))throw new Error("nint");steps=[`اضربي الطرفين في ${N(a)}${flip?`، وبما أن ${N(a)} سالب فاعكسي اتجاه المتباينة`:""}`,`${v} ${OPS[flip?FLIP[k]:k]} ${N(c)}`];}
+ const k2=flip?FLIP[k]:k;
+ const rhsShown=form===0?b:b;
+ /* في الشكلين: المتباينة المعروضة a v ⋚ b ، الحل v (k2) c */
+ const sol=SBs(v,k2,N(c));
+ const w=UQ(sol,[SBs(v,k,Z(c)),SBs(v,k2,Z(-c)),SBs(v,k,Z(-c)),SBs(v,k2,Z(form===0?b:c*a*a/Math.abs(a)||c))],[SBs(v,k2,Z(c+1)),SBs(v,k2,Z(c-1))]);
+ steps.push(`الحل: ${sol}`);
+ const eqs=INQ(lhs,k,N(b));
+ return Object.assign({skill:"imul",prompt:"حلّي المتباينة الآتية:",eq:eqs,steps,chk:{t:"mul",a,b,k,form,v}},pack(r,sol,w));
+}
+function qIMulti(r,v,a,b,cc,k){                  /* a v + b ⋚ cc → حل صحيح */
+ const x0=(cc-b)/a;if(!Number.isInteger(x0))throw new Error("nint");
+ const k2=a<0?FLIP[k]:k,sol=SBs(v,k2,N(x0));
+ const w=UQ(sol,[SBs(v,k,Z(x0)),SBs(v,k2,Z(-x0)),SBs(v,k2,Z(cc+b)),SBs(v,k2,Z(cc+b===a*0?1:(cc+b)/a)),SBs(v,k2,Z(cc-b===x0?x0+1:cc-b))],[SBs(v,k2,Z(x0+1)),SBs(v,k2,Z(x0-1))]);
+ const steps=[`اطرحي ${N(b)} من الطرفين: ${ST(a,v)} ${OPS[k]} ${N(cc-b)}`.replace("اطرحي "+N(b),b>=0?"اطرحي "+N(b):"أضيفي "+N(-b)),`اقسمي على ${N(a)}${a<0?`، واعكسي اتجاه المتباينة لأن ${N(a)} سالب`:""}: ${v} ${OPS[k2]} ${N(x0)}`,`الحل: ${sol}`];
+ return Object.assign({skill:"imulti",prompt:"حلّي المتباينة الآتية:",eq:INQ(`${LIN(a,b,v)}`,k,N(cc)),steps,chk:{t:"mul2",a,b,cc,k,v}},pack(r,sol,w));
+}
+function qIDist(r,v,a,p,cc,k){                    /* a(v + p) ⋚ cc */
+ const x0=cc/a-p;if(!Number.isInteger(x0))throw new Error("nint");
+ const k2=a<0?FLIP[k]:k,sol=SBs(v,k2,N(x0));
+ const w=UQ(sol,[SBs(v,k,Z(x0)),SBs(v,k2,Z(cc/a+p)),SBs(v,k2,Z(cc-p)),SBs(v,k2,Z(cc/a))],[SBs(v,k2,Z(x0+1)),SBs(v,k2,Z(x0-1))]);
+ const steps=[`وزّعي: ${LIN(a,a*p,v)} ${OPS[k]} ${N(cc)}`,`${b0(a*p)} ثم اقسمي على ${N(a)}${a<0?" واعكسي الاتجاه":""}`,`الحل: ${sol}`];
+ return Object.assign({skill:"imulti",prompt:"حلّي المتباينة الآتية:",eq:INQ(`${N(a)}(${v} ${opS(p)})`,k,N(cc)),steps,chk:{t:"dist",a,p,cc,k,v}},pack(r,sol,w));
+}
+const b0=n=>n>=0?`اطرحي ${N(n)} من الطرفين،`:`أضيفي ${N(-n)} إلى الطرفين،`;
+function qIBoth(r,v,a,d,b,e,k){                   /* a v + b ⋚ d v + e */
+ const den=a-d,num=e-b;if(num%den!==0)throw new Error("nint");const x0=num/den;
+ const k2=den<0?FLIP[k]:k,sol=SBs(v,k2,N(x0));
+ const w=UQ(sol,[SBs(v,k,Z(x0)),SBs(v,k2,Z(-x0)),SBs(v,k2,Z((e+b)/(a+d||1))),SBs(v,k2,Z(x0+1))],[SBs(v,k,Z(-x0)),SBs(v,k2,Z(x0-1))]);
+ const steps=[`انقلي حدود س إلى طرف والأعداد إلى الطرف الآخر: ${ST(den,v)} ${OPS[k]} ${N(num)}`,`اقسمي على ${N(den)}${den<0?`، واعكسي اتجاه المتباينة لأن ${N(den)} سالب`:""}`,`الحل: ${sol}`];
+ return Object.assign({skill:"imulti",prompt:"حلّي المتباينة الآتية:",eq:INQ(LIN(a,b,v),k,LIN(d,e,v)),steps,chk:{t:"both",a,d,b,e,k,v}},pack(r,sol,w));
+}
+function qISpecial(r,v,all,a,b,k){                /* a(v+p) vs a v + q  */
+ /* عبارة دائماً صحيحة أو دائماً خاطئة بعد الاختزال */
+ const lhs=`${N(a)}(${v} ${opS(b)})`,base=a*b;let rhsC,kk;
+ if(all){kk=pickOf(r,["gt","ge"]);rhsC=base-(kk==="gt"?ri(r,1,4):ri(r,0,4));if(kk==="ge"&&rhsC===base)rhsC=base-1;}
+ else{kk=pickOf(r,["lt","le"]);rhsC=base-(kk==="lt"?ri(r,1,4):ri(r,0,4));if(kk==="le"&&rhsC===base)rhsC=base-1;}
+ /* a(v+b) = a v + base ؛ المتباينة: a v + base kk a v + rhsC  ⇒  base kk rhsC */
+ const truth=kk==="gt"?base>rhsC:kk==="ge"?base>=rhsC:kk==="lt"?base<rhsC:base<=rhsC;
+ const correct=truth?SBall(v):EMPTY;
+ const eq=INQ(lhs,kk,`${ST(a,v)} ${opS(rhsC)}`);
+ const w=UQ(correct,[truth?EMPTY:SBall(v),SBs(v,kk,Z(base-rhsC)),SBs(v,FLIP[kk],Z(rhsC)),SBs(v,kk,Z(0))],[SBs(v,"gt",Z(rhsC))]);
+ const steps=[`وزّعي: ${LIN(a,base,v)} ${OPS[kk]} ${LIN(a,rhsC,v)}`,`اطرحي ${ST(a,v)} من الطرفين: ${N(base)} ${OPS[kk]} ${N(rhsC)}`,truth?"العبارة صحيحة دائماً، فالحل جميع الأعداد الحقيقية":"العبارة خاطئة دائماً، فلا يوجد حل (المجموعة الخالية ∅)"];
+ return Object.assign({skill:"imulti",prompt:"حلّي المتباينة الآتية:",eq,steps,chk:{t:"special",a,b,kk,rhsC,truth}},pack(r,correct,w));
+}
+function qIAnd(r,a,b,lo,k1,hi,k2){               /* c1 ⋖ a v + b ⋖ c2  ← حل lo ⋖ v ⋖ hi */
+ const E=x=>a*x+b,k1e=a>0?k1:k2,k2e=a>0?k2:k1;
+ const L=a>0?E(lo):E(hi),U=a>0?E(hi):E(lo);
+ const shown=`${N(L)} ${OPS[k1e]} ${LIN(a,b,"س")} ${OPS[k2e]} ${N(U)}`;
+ const sol=SBin("س",N(lo),k1,k2,N(hi));
+ const w=UQ(sol,[SBin("س",Z(hi),k1,k2,Z(lo)),SBin("س",Z(lo),FLIP[k1],FLIP[k2],Z(hi)),SBin("س",Z(-lo),k1,k2,Z(-hi)),SBor("س",FLIP[k1],Z(lo),k2===k1?FLIP[k2]:FLIP[k2],Z(hi))],[SBin("س",Z(L-b),k1,k2,Z(U-b)),SBin("س",Z(lo+1),k1,k2,Z(hi+1))]);
+ const steps=[`اطرحي ${N(b)} من الأطراف الثلاثة: ${N(L-b)} ${OPS[k1e]} ${ST(a,"س")} ${OPS[k2e]} ${N(U-b)}`.replace("اطرحي "+N(b),b>=0?"اطرحي "+N(b):"أضيفي "+N(-b)),`اقسمي الأطراف الثلاثة على ${N(a)}${a<0?"، واعكسي اتجاه المتباينتين":""}`,`الحل: ${sol}`];
+ return Object.assign({skill:"icomp",prompt:"حلّي المتباينة المركبة الآتية:",eq:shown,steps,chk:{t:"and",a,b,L,U,k1e,k2e,lo,hi,k1,k2}},pack(r,sol,w));
+}
+function qIOr(r,p,k1,q,k2,add1,add2){            /* س + a1 ⋖ p+a1  أو  س − a2 ⋗ q−a2 */
+ /* الحل: س k1 p  أو  س k2 q  ، p<q ، k1 ∈ {lt,le} , k2 ∈ {gt,ge} */
+ const left=`${LIN(1,add1,"س")} ${OPS[k1]} ${N(p+add1)}`,right=`${LIN(1,-add2,"س")} ${OPS[k2]} ${N(q-add2)}`;
+ const sol=SBor("س",k1,N(p),k2,N(q));
+ const w=UQ(sol,[SBall("س"),EMPTY,SBin("س",Z(p),FLIP[k2]===k1?k1:"lt","lt",Z(q)),SBor("س",FLIP[k1],Z(p),FLIP[k2],Z(q))],[SBor("س",k1,Z(-p),k2,Z(-q))]);
+ const steps=[`حلّي كلاً من المتباينتين: ${SBs("س",k1,N(p))} أو ${SBs("س",k2,N(q))}`,"الربط بـ «أو» يعني اتحاد الحلين",`الحل: ${sol}`];
+ return Object.assign({skill:"icomp",prompt:"حلّي المتباينة المركبة الآتية:",eq:`${left} &nbsp;أو&nbsp; ${right}`,steps,chk:{t:"or",p,k1,q,k2}},pack(r,sol,w));
+}
+const ABSX=x=>`| ${x} |`;
+function qIAbs(r,a,c,k){                          /* |س + a| ⋚ c */
+ const lo=-c-a,hi=c-a,less=(k==="lt"||k==="le"),lhs=ABSX(`س ${opS(a)}`);
+ const kl=k==="gt"?"lt":k==="ge"?"le":k;           /* نوع الطرف الأدنى */
+ const sol=less?SBin("س",N(lo),k,k,N(hi)):SBor("س",kl,N(lo),k,N(hi));
+ const wrong=less
+  ?[SBor("س",FLIP[k],N(lo),FLIP[k]===k?k:FLIP[FLIP[k]]===k?"gt":"gt",N(hi)),SBin("س",N(-c),k,k,N(c)),SBin("س",N(a-c),k,k,N(a+c)),SBin("س",N(lo),k,k,N(c))]
+  :[SBin("س",N(lo),kl,kl,N(hi)),SBor("س",kl,N(-c),k,N(c)),SBor("س",kl,N(a-c),k,N(a+c)),SBor("س",kl,N(hi),k,N(lo))];
+ const steps=less?[`| س ${opS(a)} | ${OPS[k]} ${N(c)} تعني ${N(-c)} ${OPS[k]} س ${opS(a)} ${OPS[k]} ${N(c)}`,`${a>=0?"اطرحي":"أضيفي"} ${N(Math.abs(a))} من الأطراف الثلاثة، فيكون الحل: ${sol}`]:[`| س ${opS(a)} | ${OPS[k]} ${N(c)} تعني س ${opS(a)} ${OPS[kl]} ${N(-c)} أو س ${opS(a)} ${OPS[k]} ${N(c)}`,`${a>=0?"اطرحي":"أضيفي"} ${N(Math.abs(a))} من كل متباينة، فيكون الحل: ${sol}`];
+ return Object.assign({skill:"iabs",prompt:"حلّي المتباينة الآتية:",eq:INQ(lhs,k,Z(c)),steps,chk:{t:"abs",a,c,k}},pack(r,sol,UQ(sol,wrong,[SBall("س"),EMPTY])));
+}
+function qIAbsSpecial(r,a,c,k){                   /* |س + a| < −c (∅) أو > −c (كل الأعداد) */
+ const neg=-c,lhs=ABSX(`س ${opS(a)}`);
+ const truth=(k==="gt"||k==="ge"),correct=truth?SBall("س"):EMPTY;
+ const steps=["القيمة المطلقة لأي عدد تساوي صفراً أو أكبر منه، ولا تكون سالبة أبداً",truth?`فهي دائماً أكبر من العدد السالب ${N(neg)}، والحل جميع الأعداد الحقيقية`:`فلا يمكن أن تكون أصغر من العدد السالب ${N(neg)}، فلا يوجد حل ∅`];
+ return Object.assign({skill:"iabs",prompt:"حلّي المتباينة الآتية:",eq:INQ(lhs,k,Z(neg)),steps,chk:{t:"absSp",a,neg,k,truth}},pack(r,correct,UQ(correct,[truth?EMPTY:SBall("س"),SBs("س",k,Z(neg-a)),SBin("س",Z(neg-a),"lt","lt",Z(-neg-a))],[SBs("س",FLIP[k],Z(neg))])));
+}
+const G3I={
+ iadd(r,t){t=T_(r,t,4);const k=pickOf(r,KO);
+  if(t===0)return qIAdd(r,"س",ri(r,2,9),nz(r,-9,12),k,false);
+  if(t===1)return qIGraph(r,k,nz(r,-4,5));
+  if(t===2)return qIAdd(r,"س",ri(r,2,9),nz(r,-9,12),k,true);
+  return qIPhrase(r,k,nz(r,-5,6),ri(r,2,9));},
+ imul(r,t){t=T_(r,t,4);const k=pickOf(r,KO);
+  if(t===0){const a=ri(r,2,7);return qIMul(r,"س",a,k,nz(r,-8,8),0);}
+  if(t===1){const a=-ri(r,2,7);return qIMul(r,"س",a,k,nz(r,-8,8),0);}
+  if(t===2){const a=ri(r,2,6);return qIMul(r,"س",a,k,nz(r,-8,8),1);}
+  const a=-ri(r,2,6);return qIMul(r,"س",a,k,nz(r,-8,8),1);},
+ imulti(r,t){t=T_(r,t,5);const k=pickOf(r,KO);
+  if(t===0){const a=pickOf(r,[2,3,4,5,-2,-3,-4,-5]),x0=nz(r,-6,6),b=nz(r,-9,9);return qIMulti(r,"س",a,b,a*x0+b,k);}
+  if(t===1){const a=pickOf(r,[2,3,4,-2,-3,-4]),p=nz(r,-5,5),x0=nz(r,-5,5);return qIDist(r,"س",a,p,a*(x0+p),k);}
+  if(t===2){let a,d;do{a=nz(r,-5,6);d=nz(r,-5,6);}while(a===d);const x0=nz(r,-6,6),b=nz(r,-8,8),e=a*x0+b-d*x0;return qIBoth(r,"س",a,d,b,e,k);}
+  if(t===3)return qISpecial(r,"س",true,pickOf(r,[2,3,4,-2,-3]),nz(r,-4,4),k);
+  return qISpecial(r,"س",false,pickOf(r,[2,3,4,-2,-3]),nz(r,-4,4),k);},
+ icomp(r,t){t=T_(r,t,4);
+  const a=pickOf(r,[2,3,4,5,-2,-3,-4]),b=nz(r,-8,8),lo=nz(r,-5,2),hi=lo+ri(r,3,7);
+  if(t===0||t===1||t===2)return qIAnd(r,a,b,lo,pickOf(r,["lt","le"]),hi,pickOf(r,["lt","le"]));
+  const p=nz(r,-5,1),q=p+ri(r,3,6);return qIOr(r,p,pickOf(r,["lt","le"]),q,pickOf(r,["gt","ge"]),ri(r,1,6),ri(r,1,6));},
+ iabs(r,t){t=T_(r,t,4);
+  if(t<3)return qIAbs(r,nz(r,-6,6),ri(r,1,7),t===0?pickOf(r,["lt","le"]):t===1?pickOf(r,["gt","ge"]):pickOf(r,KO));
+  return qIAbsSpecial(r,nz(r,-6,6),ri(r,1,6),pickOf(r,KO));}
+};
+const B3I=mkBank(G3I,ORDER3I,"i",4);
+const BANK3I=B3I.BANK,PRE3I=B3I.PRE,POST3I=B3I.POST,BYID3I={};BANK3I.forEach(q=>{BYID3I[q.id]=q;});
+
+/* ---------- ثالث: أنظمة المعادلات الخطية (الفصل ٥) ---------- */
+const SKILLS3S={
+ sgraph:{name:"حل نظام معادلتين بيانياً وتصنيفه",hint:"حل النظام بيانياً هو نقطة تقاطع المستقيمين. إذا تقاطعا في نقطة واحدة فالنظام متسق ومستقل، وإذا انطبقا فهو متسق وغير مستقل (عدد لا نهائي من الحلول)، وإذا توازيا فهو غير متسق (لا يوجد حل). ولتتحققي من نقطة عوّضي إحداثييها في المعادلتين معاً."},
+ ssub:{name:"حل نظام بالتعويض",hint:"اعزلي أحد المتغيرين في إحدى المعادلتين، ثم عوّضي عنه في المعادلة الأخرى لتحصلي على معادلة بمتغير واحد، وحلّيها، ثم عوّضي الناتج لإيجاد المتغير الآخر."},
+ selim:{name:"الحذف بالجمع أو الطرح",hint:"إذا كان معاملا أحد المتغيرين متعاكسين فاجمعي المعادلتين، وإذا كانا متساويين فاطرحي إحداهما من الأخرى لحذف ذلك المتغير، ثم حلّي المعادلة الناتجة وعوّضي لإيجاد الآخر."},
+ smul:{name:"الحذف بالضرب",hint:"إذا لم يتساوَ معاملا أي متغير ولم يتعاكسا فاضربي معادلة أو كلتا المعادلتين في عددين مناسبين ليصبح معاملا أحد المتغيرين متعاكسين أو متساويين، ثم احذفي المتغير."},
+ sapp:{name:"تطبيقات أنظمة المعادلات",hint:"سمّي المجهولين بمتغيرين، واكتبي معادلتين من المعطيات، ثم اختاري أنسب طريقة: التعويض إذا كان معامل أحد المتغيرين ١ أو −١، والجمع إذا كان معاملا أحدهما متعاكسين، والطرح إذا كانا متساويين، والضرب إذا لم يتحقق ما سبق."}
+};
+const SYM3S={sgraph:"✕",ssub:"=",selim:"±",smul:"×",sapp:"؟"};
+const ORDER3S=["sgraph","ssub","selim","smul","sapp"];
+const SYS=(e1,e2)=>`${e1}<br>${e2}`;
+const EQ2=(A,B,C)=>STD(A,B,C);
+const PTv=(x,y)=>PT(x,y);
+function ptWrongs(x0,y0){const c=[[y0,x0],[-x0,y0],[x0,-y0],[-x0,-y0],[x0+1,y0],[x0,y0+1],[x0-1,y0],[x0,y0-1],[x0+y0,x0-y0]];const o=[];c.forEach(p=>{const s=PTv(p[0],p[1]);if(!(p[0]===x0&&p[1]===y0)&&!o.includes(s))o.push(s);});return o;}
+function pairQ(r,skill,prompt,e1,e2,x0,y0,steps,chk,eqHtml){
+ const correct=PTv(x0,y0);
+ return Object.assign({skill,prompt,eq:eqHtml||SYS(e1,e2),steps,chk:Object.assign({t:"pair",x0,y0,e1:chk.e1,e2:chk.e2},chk.extra||{})},pack(r,correct,ptWrongs(x0,y0)));
+}
+const NAMES_SYS=["متسق ومستقل","متسق وغير مستقل","غير متسق"];
+const CNT=["حل وحيد","عدد لا نهائي من الحلول","لا يوجد حل","حلان"];
+function dstd(A,B,C){return{A,B,C};}
+const mkE=(A,B,x0,y0)=>({A,B,C:A*x0+B*y0});
+const showE=e=>EQ2(e.A,e.B,e.C);
+function qGraphSol(r,x0,y0,m1,m2){
+ const b1=y0-m1*x0,b2=y0-m2*x0;
+ const steps=["ابحثي عن النقطة التي يتقاطع عندها المستقيمان",`المستقيمان يتقاطعان عند ${PTv(x0,y0)}، وهي حل النظام`];
+ return Object.assign({skill:"sgraph",prompt:"حلّي النظام الممثل بيانياً (حل النظام هو نقطة التقاطع):",eq:GRL([{m:m1,b:b1,col:"var(--c1)"},{m:m2,b:b2,col:"var(--c4)"}],[]),steps,chk:{t:"graphSol",x0,y0,m1,b1,m2,b2}},pack(r,PTv(x0,y0),ptWrongs(x0,y0)));
+}
+function qClassify(r,kind,m,b1,b2,m2){            /* kind: 0 مستقل ، 1 منطبق ، 2 متوازٍ */
+ const e1=EQy(m,1,b1);let e2;
+ if(kind===0)e2=EQy(m2,1,b2);else if(kind===1)e2=EQy(m,1,b1);else e2=EQy(m,1,b2);
+ /* لا نعرض المعادلتين متطابقتين حرفياً في الانطباق: نُظهر الثانية بالصورة القياسية */
+ let shown2=e2;if(kind===1){const A=-m,B=1,C=b1;shown2=EQ2(A,B,C);}
+ const correct=NAMES_SYS[kind===0?0:kind===1?1:2];
+ const steps=[`ميل المستقيم الأول = ${N(m)} ومقطعه الصادي = ${N(b1)}`,kind===0?`ميلا المستقيمين مختلفان، فيتقاطعان في نقطة واحدة: متسق ومستقل`:kind===1?"المعادلتان تمثلان المستقيم نفسه: متسق وغير مستقل":`الميلان متساويان والمقطعان الصادّيان مختلفان، فالمستقيمان متوازيان: غير متسق`];
+ return Object.assign({skill:"sgraph",prompt:"صنّفي النظام الآتي دون حلّه:",eq:SYS(e1,shown2),steps,chk:{t:"classify",kind,m,b1,b2,m2,std2:kind===1}},pack(r,correct,[NAMES_SYS[0],NAMES_SYS[1],NAMES_SYS[2],"متسق ومتوازٍ"].filter(x=>x!==correct)));
+}
+function qCount(r,kind,A1,B1,C1,k,C2){            /* kind 0 وحيد ، 1 لا نهائي ، 2 لا يوجد */
+ const e1=EQ2(A1,B1,C1);let e2;
+ if(kind===1)e2=EQ2(A1*k,B1*k,C1*k);else if(kind===2)e2=EQ2(A1*k,B1*k,C1*k+C2);else e2=EQ2(A1*k+C2,B1*k,C1*k);
+ const correct=CNT[kind];
+ const steps=[kind===0?"نسبتا معاملي س وص مختلفتان، فيتقاطع المستقيمان في نقطة واحدة":kind===1?"المعادلة الثانية مضاعف للأولى (معاملاتها وحدّها المطلق)، فالمستقيمان منطبقان":"معاملا س وص في الثانية مضاعف لمعاملي الأولى لكن الحد المطلق ليس بالمضاعف نفسه، فالمستقيمان متوازيان"];
+ return Object.assign({skill:"sgraph",prompt:"كم حلاً للنظام الآتي؟",eq:SYS(e1,e2),steps,chk:{t:"count",kind,A1,B1,C1,k,C2}},pack(r,correct,CNT.filter(x=>x!==correct)));
+}
+function qTestPair(r,x0,y0,e1,e2){
+ return pairQ(r,"sgraph","أي الأزواج المرتبة الآتية حل للنظام؟",null,null,x0,y0,[`عوّضي كل زوج في المعادلتين معاً`,`الزوج ${PTv(x0,y0)} يحقق المعادلتين: ${N(e1.A)}×${N(x0)} ${opS(e1.B*y0)} = ${N(e1.C)}`.replace(/×/g,"×")],{e1:[e1.A,e1.B,e1.C],e2:[e2.A,e2.B,e2.C]},SYS(showE(e1),showE(e2)));
+}
+function qSub(r,type,x0,y0,a,b,c,d){
+ let e1,e2,eq1h,eq2h,steps;
+ if(type===0){                 /* ص = a س + b */
+  eq1h=EQy(a,1,b);e2={A:c,B:d,C:c*x0+d*y0};eq2h=showE(e2);
+  steps=[`عوّضي ص = ${LIN(a,b,"س")} في المعادلة الثانية: ${c===0?"":""}${term(c,"س")} ${d>=0?"+":"−"} ${N(Math.abs(d))}(${LIN(a,b,"س")}) = ${N(e2.C)}`,`${term(c+d*a,"س")} ${opS(d*b)} = ${N(e2.C)} ← ${term(c+d*a,"س")} = ${N(e2.C-d*b)} ← س = ${N(x0)}`,`ص = ${N(a)} × ${x0<0?`(${N(x0)})`:N(x0)} ${opS(b)} = ${N(y0)}`];
+ }else{                         /* س = a ص + b */
+  eq1h=`س = ${LNx(a,1,b,"ص")}`;e2={A:c,B:d,C:c*x0+d*y0};eq2h=showE(e2);
+  steps=[`عوّضي س = ${LIN(a,b,"ص")} في المعادلة الثانية: ${term(c,"")}(${LIN(a,b,"ص")}) ${d>=0?"+":"−"} ${term(Math.abs(d),"ص")} = ${N(e2.C)}`.replace(term(c,""),N(c)),`${term(c*a+d,"ص")} ${opS(c*b)} = ${N(e2.C)} ← ص = ${N(y0)}`,`س = ${N(a)} × ${y0<0?`(${N(y0)})`:N(y0)} ${opS(b)} = ${N(x0)}`];
+ }
+ return pairQ(r,"ssub","حلّي النظام الآتي بالتعويض:",null,null,x0,y0,steps,{e1:type===0?[-a,1,b]:[1,-a,b],e2:[c,d,e2.C]},SYS(eq1h,eq2h));
+}
+function qSubUnit(r,x0,y0,p,c,d){                 /* س + p ص = q ، c س + d ص = e */
+ const e1={A:1,B:p,C:x0+p*y0},e2={A:c,B:d,C:c*x0+d*y0};
+ const steps=[`اعزلي س من المعادلة الأولى: س = ${N(e1.C)} ${opS(-p)}ص`,`عوّضي في الثانية: ${N(c)}(${N(e1.C)} ${opS(-p)}ص) ${opS(d)}ص = ${N(e2.C)} ← ${N(y0)} = ص`.replace(`${opS(d)}ص`,`${d>=0?"+":"−"} ${term(Math.abs(d),"ص")}`),`س = ${N(e1.C)} ${opS(-p)} × ${y0<0?`(${N(y0)})`:N(y0)} = ${N(x0)}`];
+ return pairQ(r,"ssub","حلّي النظام الآتي بالتعويض:",null,null,x0,y0,steps,{e1:[1,p,e1.C],e2:[c,d,e2.C]},SYS(showE(e1),showE(e2)));
+}
+function qSubFirst(r,x0,y0,a,b,c,d){               /* المعادلة الناتجة بعد التعويض */
+ const e=c*x0+d*y0;
+ const mk=(c_,dd,a_,b_,ee)=>({html:`${term(c_,"س")} ${dd>=0?"+":"−"} ${N(Math.abs(dd))}(${LIN(a_,b_,"س")}) = ${N(ee)}`,f:x=>c_*x+dd*(a_*x+b_)-ee});
+ const cor=mk(c,d,a,b,e);
+ const cands=[mk(c,-d,a,b,e),{html:`${term(c,"س")} ${d>=0?"+":"−"} ${N(Math.abs(d))}${LIN(a,b,"س")} = ${N(e)}`.replace(`${N(Math.abs(d))}${LIN(a,b,"س")}`,`${N(Math.abs(d))} × ${LIN(a,b,"س")}`),f:x=>0},mk(c,d,a,-b,e),mk(c,d,a,b,-e),mk(a,d,c,b,e),mk(c,d,-a,b,e)];
+ const good=[];cands.forEach(cd=>{if(cd.html!==cor.html&&!good.includes(cd.html)&&Math.abs(cd.f(x0))>1e-9)good.push(cd.html);});
+ if(good.length<3)throw new Error("nint");
+ const steps=[`المعادلة الأولى ص = ${LIN(a,b,"س")} تعطي قيمة ص بدلالة س`,`عوّضي هذه العبارة مكان ص في المعادلة الثانية`,`${cor.html}`];
+ return Object.assign({skill:"ssub",prompt:`عند حل النظام الآتي بالتعويض، ما المعادلة الناتجة بعد التعويض عن ص في المعادلة الثانية؟`,eq:SYS(EQy(a,1,b),EQ2(c,d,e)),steps,chk:{t:"subFirst",x0,y0,a,b,c,d,e}},pack(r,cor.html,good));
+}
+function qElim(r,add,x0,y0,A1,A2,B){               /* add: B و −B ؛ sub: B و B */
+ const e1={A:A1,B:B,C:A1*x0+B*y0},B2=add?-B:B,e2={A:A2,B:B2,C:A2*x0+B2*y0};
+ const op=add?"اجمعي":"اطرحي";
+ const rA=add?A1+A2:A1-A2,rC=add?e1.C+e2.C:e1.C-e2.C;
+ const steps=[`معاملا ص ${add?"متعاكسان":"متساويان"}، فنحذف ص بـ${add?"جمع":"طرح"} المعادلتين`,`${op}: ${term(rA,"س")} = ${N(rC)} ← س = ${N(x0)}`,`عوّضي س في إحدى المعادلتين: ص = ${N(y0)}`];
+ return pairQ(r,"selim","حلّي النظام الآتي بالحذف:",null,null,x0,y0,steps,{e1:[e1.A,e1.B,e1.C],e2:[e2.A,e2.B,e2.C]},SYS(showE(e1),showE(e2)));
+}
+const OPQ=["اجمعي المعادلتين لحذف س","اطرحي المعادلتين لحذف س","اجمعي المعادلتين لحذف ص","اطرحي المعادلتين لحذف ص"];
+function qElimOp(r,which,A,B,x0,y0){                /* which: 0 جمع س ، 1 طرح س ، 2 جمع ص ، 3 طرح ص */
+ let e1,e2;
+ if(which===0){e1={A:A,B:B,C:A*x0+B*y0};e2={A:-A,B:B+2,C:-A*x0+(B+2)*y0};}
+ else if(which===1){e1={A:A,B:B,C:A*x0+B*y0};e2={A:A,B:B+3,C:A*x0+(B+3)*y0};}
+ else if(which===2){e1={A:A,B:B,C:A*x0+B*y0};e2={A:A+2,B:-B,C:(A+2)*x0-B*y0};}
+ else{e1={A:A,B:B,C:A*x0+B*y0};e2={A:A+3,B:B,C:(A+3)*x0+B*y0};}
+ const correct=OPQ[which];
+ const why=["معاملا س متعاكسان","معاملا س متساويان","معاملا ص متعاكسان","معاملا ص متساويان"][which];
+ return Object.assign({skill:"selim",prompt:"ما أنسب خطوة لحذف أحد المتغيرين في النظام الآتي؟",eq:SYS(showE(e1),showE(e2)),steps:[why,`فالخطوة المناسبة: ${correct}`],chk:{t:"elimOp",which,e1:[e1.A,e1.B,e1.C],e2:[e2.A,e2.B,e2.C]}},pack(r,correct,OPQ.filter(x=>x!==correct)));
+}
+function qElimResult(r,add,x0,y0,A1,A2,B){
+ const e1={A:A1,B:B,C:A1*x0+B*y0},B2=add?-B:B,e2={A:A2,B:B2,C:A2*x0+B2*y0};
+ const rA=add?A1+A2:A1-A2,rC=add?e1.C+e2.C:e1.C-e2.C;
+ if(rA===0)throw new Error("nint");
+ const correct=EQ2(rA,0,rC);
+ const wr=uniqStrings(correct,[EQ2(add?A1-A2:A1+A2,0,add?e1.C-e2.C:e1.C+e2.C),EQ2(rA,0,-rC),EQ2(rA,0,add?e1.C-e2.C:e1.C+e2.C),EQ2(-rA,0,rC)],[EQ2(rA,0,rC+1)]);
+ const bad=wr.filter(Boolean);
+ return Object.assign({skill:"selim",prompt:`ما المعادلة الناتجة عن ${add?"جمع":"طرح"} المعادلتين في النظام الآتي (بعد حذف ص)؟`,eq:SYS(showE(e1),showE(e2)),steps:[`${add?"اجمعي":"اطرحي"} الطرفين الأيمنين معاً والطرفين الأيسرين معاً`,`${term(rA,"س")} = ${N(rC)}`],chk:{t:"elimRes",add,e1:[e1.A,e1.B,e1.C],e2:[e2.A,e2.B,e2.C],rA,rC}},pack(r,correct,bad));
+}
+function qMulOne(r,x0,y0,A1,B1,k,A2){               /* المعادلة 2: ص معاملها k×B1 → نضرب الأولى في k ونطرح */
+ const e1={A:A1,B:B1,C:A1*x0+B1*y0},e2={A:A2,B:k*B1,C:A2*x0+k*B1*y0};
+ if(A2===k*A1)throw new Error("nint");
+ const steps=[`معاملا ص ${N(B1)} و ${N(k*B1)}، فاضربي المعادلة الأولى في ${N(k)} لجعل معامل ص ${N(k*B1)}`,`${showE({A:k*A1,B:k*B1,C:k*e1.C})}`,`اطرحي المعادلة الثانية منها: ${term(k*A1-A2,"س")} = ${N(k*e1.C-e2.C)} ← س = ${N(x0)}`,`عوّضي لإيجاد ص: ص = ${N(y0)}`];
+ return pairQ(r,"smul","حلّي النظام الآتي بالحذف باستعمال الضرب:",null,null,x0,y0,steps,{e1:[e1.A,e1.B,e1.C],e2:[e2.A,e2.B,e2.C]},SYS(showE(e1),showE(e2)));
+}
+function qMulBoth(r,x0,y0,A1,B1,A2,B2){
+ const e1={A:A1,B:B1,C:A1*x0+B1*y0},e2={A:A2,B:B2,C:A2*x0+B2*y0};
+ const det=A1*B2-A2*B1;if(det===0)throw new Error("nint");
+ const steps=[`لحذف ص: اضربي الأولى في ${N(B2)} والثانية في ${N(-B1)}`,`${showE({A:A1*B2,B:B1*B2,C:e1.C*B2})}<br>${showE({A:-A2*B1,B:-B1*B2,C:-e2.C*B1})}`,`اجمعي: ${term(det,"س")} = ${N(e1.C*B2-e2.C*B1)} ← س = ${N(x0)}`,`عوّضي: ص = ${N(y0)}`];
+ return pairQ(r,"smul","حلّي النظام الآتي بالحذف باستعمال الضرب:",null,null,x0,y0,steps,{e1:[e1.A,e1.B,e1.C],e2:[e2.A,e2.B,e2.C]},SYS(showE(e1),showE(e2)));
+}
+function qMulFactor(r,A1,B1,k,A2,x0,y0){            /* B2 = −k×B1 ؛ اضربي الأولى في k ثم اجمعي */
+ const B2=-k*B1,e1={A:A1,B:B1,C:A1*x0+B1*y0},e2={A:A2,B:B2,C:A2*x0+B2*y0};
+ const kk=k,wr=[-kk,kk+1,kk-1,kk*B1,-kk*B1,kk===1?2:1].filter(v=>v!==kk&&v!==0).map(N);
+ const steps=[`معامل ص في الأولى ${N(B1)} وفي الثانية ${N(B2)}`,`نريد أن يصبح معامل ص في الأولى ${N(-B2)} (عكس ${N(B2)}): ${N(B1)} × ${N(kk)} = ${N(-B2)}`,`العدد المطلوب = ${N(kk)}`];
+ return Object.assign({skill:"smul",prompt:"بأي عدد نضرب المعادلة الأولى ليصبح معاملا ص متعاكسين، فنحذف ص بجمع المعادلتين؟",eq:SYS(showE(e1),showE(e2)),steps,chk:{t:"mulFactor",B1,B2,k:kk}},pack(r,N(kk),uniqStrings(N(kk),wr,[N(kk+2)])));
+}
+const METH=["التعويض","الحذف بالجمع","الحذف بالطرح","الحذف بالضرب"];
+function bestMethod(e1,e2){const c=[e1.A,e1.B,e2.A,e2.B];if(c.some(v=>Math.abs(v)===1))return 0;if(e1.A===-e2.A||e1.B===-e2.B)return 1;if(e1.A===e2.A||e1.B===e2.B)return 2;return 3;}
+function qBest(r,which,x0,y0,A1,A2,B,B2){
+ let e1,e2;
+ if(which===0){e1={A:A1,B:1,C:A1*x0+y0};e2={A:A2,B:B,C:A2*x0+B*y0};}
+ else if(which===1){e1={A:A1,B:B,C:A1*x0+B*y0};e2={A:A2,B:-B,C:A2*x0-B*y0};}
+ else if(which===2){e1={A:A1,B:B,C:A1*x0+B*y0};e2={A:A2,B:B,C:A2*x0+B*y0};}
+ else{e1={A:A1,B:B,C:A1*x0+B*y0};e2={A:A2,B:B2,C:A2*x0+B2*y0};}
+ const bm=bestMethod(e1,e2);if(bm!==which)throw new Error("nint");
+ const why=["أحد معاملي المتغير ١ (أو −١) فيسهل عزل متغير والتعويض","معاملا ص متعاكسان فيحذف ص بجمع المعادلتين","معاملا ص متساويان فيحذف ص بطرح المعادلتين","لا يتساوى معاملا أي متغير ولا يتعاكسان، والمعاملات ليست ١ أو −١، فنستعمل الضرب"][which];
+ return Object.assign({skill:"sapp",prompt:"ما أنسب طريقة لحل النظام الآتي؟",eq:SYS(showE(e1),showE(e2)),steps:[why,`الطريقة المناسبة: ${METH[which]}`],chk:{t:"best",which,e1,e2}},pack(r,METH[which],METH.filter((_,i)=>i!==which)));
+}
+function qSumDiff(r,big,x,y,pre){
+ const S=x+y,D=x-y,tgt=big?x:y;
+ const wr=byValI(tgt,[[S,N(S)],[D,N(D)],[S-tgt,N(S-tgt)],[tgt+1,N(tgt+1)],[S/2,N(S/2)]],k=>[tgt+k+1,N(tgt+k+1)]).map(h=>h);
+ const text=`مجموع عددين ${ar(S)} والفرق بينهما ${ar(D)}. ما العدد ${big?"الأكبر":"الأصغر"}؟`;
+ const steps=[`ليكن العددان س و ص: س + ص = ${N(S)} ، س − ص = ${N(D)}`,`بجمع المعادلتين: ${N(2)}س = ${N(S+D)} ← س = ${N(x)}`,`ص = ${N(S)} − ${N(x)} = ${N(y)}`,`العدد ${big?"الأكبر":"الأصغر"} = ${N(tgt)}`];
+ return Object.assign({skill:"sapp",prompt:text,steps,chk:{t:"sumdiff",S,D,big,tgt}},pack(r,N(tgt),wr));
+}
+const SHOP=[["تذكرة دخول للكبار","تذكرة دخول للصغار","ريالاً"],["كتاب","دفتر","ريالاً"],["علبة عصير","قطعة بسكويت","ريالاً"]];
+function qShop(r,si,p,q,a,b,c,d,askP){
+ const [n1,n2]=SHOP[si],T1=a*p+b*q,T2=c*p+d*q;if(a*d-b*c===0)throw new Error("nint");
+ const nm=["ريم","سلمى","هيا","نوف","جود","لمى"],u=nm[(p+q)%nm.length],w=nm[(p+q+3)%nm.length];
+ const text=`اشترت ${u} ${ar(a)} من نوع «${n1}» و${ar(b)} من نوع «${n2}» بمبلغ ${ar(T1)} ${SHOP[si][2]}، واشترت ${w} ${ar(c)} من «${n1}» و${ar(d)} من «${n2}» بمبلغ ${ar(T2)} ${SHOP[si][2]}. ما سعر الواحدة من «${askP?n1:n2}»؟`;
+ const tgt=askP?p:q,other=askP?q:p;
+ const wr=byValI(tgt,[[other,N(other)],[T1-T2,N(T1-T2)],[p+q,N(p+q)],[tgt+1,N(tgt+1)],[tgt-1,N(tgt-1)]],k=>[tgt+k+1,N(tgt+k+1)]);
+ const steps=[`ليكن سعر «${n1}» س و«${n2}» ص:`,`${EQ2(a,b,T1)}<br>${EQ2(c,d,T2)}`,`بحل النظام: س = ${N(p)} ، ص = ${N(q)}`,`سعر «${askP?n1:n2}» = ${N(tgt)} ${SHOP[si][2]}`];
+ return Object.assign({skill:"sapp",prompt:text,steps,chk:{t:"shop",a,b,c,d,T1,T2,askP,tgt}},pack(r,N(tgt),wr));
+}
+function qWheels(r,cars,bikes){
+ const T=cars+bikes,W=4*cars+2*bikes;
+ const wr=byValI(cars,[[bikes,N(bikes)],[T-cars+1,N(T-cars+1)],[W/4,N(W/4)],[cars+1,N(cars+1)],[cars-1,N(cars-1)]],k=>[cars+k+1,N(cars+k+1)]);
+ const steps=[`ليكن عدد السيارات س وعدد الدراجات ص:`,`${EQ2(1,1,T)}<br>${EQ2(4,2,W)}`,`بضرب الأولى في ${N(-2)} وجمعها مع الثانية: ${N(2)}س = ${N(W-2*T)} ← س = ${N(cars)}`,`عدد السيارات = ${N(cars)}`];
+ return Object.assign({skill:"sapp",prompt:`في موقف ${ar(T)} مركبة بين سيارات (٤ عجلات) ودراجات نارية (عجلتان)، وعدد العجلات الكلي ${ar(W)}. كم سيارة في الموقف؟`,steps,chk:{t:"wheels",T,W,cars}},pack(r,N(cars),wr));
+}
+const G3S={
+ sgraph(r,t){t=T_(r,t,4);
+  if(t===0){const x0=nz(r,-3,3),y0=nz(r,-3,3);let m1,m2;do{m1=pickOf(r,[-2,-1,1,2]);m2=pickOf(r,[-2,-1,1,2,3]);}while(m1===m2||Math.abs(y0-m1*x0)>5||Math.abs(y0-m2*x0)>5);return qGraphSol(r,x0,y0,m1,m2);}
+  if(t===1){const kind=pickOf(r,[0,1,2]),m=nz(r,-4,4);const b1=nz(r,-6,6);let b2=b1+nz(r,1,4);let m2;do{m2=nz(r,-4,4);}while(m2===m);return qClassify(r,kind,m,b1,b2,m2);}
+  if(t===2){const x0=nz(r,-5,5);let y0;do{y0=nz(r,-5,5);}while(Math.abs(x0)===Math.abs(y0));let A1,B1,A2,B2;do{A1=nz(r,-4,4);B1=nz(r,-4,4);A2=nz(r,-4,4);B2=nz(r,-4,4);}while(A1*B2===A2*B1||[A1,B1,A2,B2].some(v=>Math.abs(v)===1));
+   return qTestPair(r,x0,y0,mkE(A1,B1,x0,y0),mkE(A2,B2,x0,y0));}
+  const kind=pickOf(r,[0,1,2]);let A1,B1;do{A1=nz(r,-4,4);B1=nz(r,-4,4);}while(Math.abs(A1)===Math.abs(B1));return qCount(r,kind,A1,B1,nz(r,-8,8),pickOf(r,[2,3,-2,-3]),nz(r,1,5));},
+ ssub(r,t){t=T_(r,t,4);const x0=nz(r,-5,5);let y0;do{y0=nz(r,-5,5);}while(y0===x0||y0===-x0);
+  const mkab=()=>{let a,b;do{a=nz(r,-4,4);b=y0-a*x0;}while(Math.abs(b)>9||b===0||Math.abs(a)===1);return[a,b];};
+  if(t===0||t===3){const[a,b]=mkab();let c,d;do{c=nz(r,-5,5);d=nz(r,-5,5);}while(c+d*a===0||Math.abs(d)===1||Math.abs(c)===1);return t===0?qSub(r,0,x0,y0,a,b,c,d):qSubFirst(r,x0,y0,a,b,c,d);}
+  if(t===1){let a,b;do{a=nz(r,-4,4);b=x0-a*y0;}while(Math.abs(b)>9||b===0||Math.abs(a)===1);let c,d;do{c=nz(r,-5,5);d=nz(r,-5,5);}while(c*a+d===0||Math.abs(d)===1||Math.abs(c)===1);return qSub(r,1,x0,y0,a,b,c,d);}
+  let p,c,d;do{p=nz(r,-4,4);c=nz(r,-5,5);d=nz(r,-5,5);}while(c*p===d||Math.abs(p)===1);return qSubUnit(r,x0,y0,p,c,d);},
+ selim(r,t){t=T_(r,t,4);const x0=nz(r,-5,5);let y0;do{y0=nz(r,-5,5);}while(y0===x0||y0===-x0);
+  const A1=pickOf(r,[2,3,4,5,-2,-3]);let A2;do{A2=pickOf(r,[2,3,4,5,-2,-3]);}while(Math.abs(A2)===Math.abs(A1));const B=pickOf(r,[2,3,4,5,-2,-3,-4]);
+  if(t===0)return qElim(r,true,x0,y0,A1,A2,B);
+  if(t===1)return qElim(r,false,x0,y0,A1,A2,B);
+  if(t===2)return qElimOp(r,ri(r,0,3),pickOf(r,[2,3,4,-2,-3]),pickOf(r,[2,3,4,-2,-3]),x0,y0);
+  return qElimResult(r,r()<0.5,x0,y0,A1,A2,B);},
+ smul(r,t){t=T_(r,t,4);const x0=nz(r,-5,5);let y0;do{y0=nz(r,-5,5);}while(y0===x0||y0===-x0);
+  if(t===0||t===3){
+   if(t===0){let A1,A2,B1,k;do{A1=nz(r,-4,4);B1=pickOf(r,[2,3,-2,-3]);k=pickOf(r,[2,3,-2]);A2=nz(r,-6,6);}while(A2===k*A1||Math.abs(A1)===1||Math.abs(A2)===1||Math.abs(A1)===Math.abs(A2)||Math.abs(k*B1)===Math.abs(A2)||Math.abs(A1)===Math.abs(B1));return qMulOne(r,x0,y0,A1,B1,k,A2);}
+   let A1,B1,A2,B2;do{A1=pickOf(r,[2,3,4,5,-2,-3]);B1=pickOf(r,[2,3,4,5,-2,-3]);A2=pickOf(r,[2,3,4,5,-2,-3]);B2=pickOf(r,[2,3,4,5,-2,-3]);}while(Math.abs(A1)===Math.abs(A2)||Math.abs(B1)===Math.abs(B2)||A1*B2===A2*B1||(B1%B2===0)||(B2%B1===0));return qMulBoth(r,x0,y0,A1,B1,A2,B2);}
+  if(t===1){let A1,A2,B1,k;do{A1=nz(r,-4,4);B1=pickOf(r,[2,3,-2,-3]);k=pickOf(r,[2,3,4]);A2=nz(r,-6,6);}while(Math.abs(A1)===1||Math.abs(A2)===1||k*A1===-A2);return qMulBoth(r,x0,y0,A1,B1,A2,-k*B1===0?1:-k*B1);}
+  let A1,A2,B1,k;do{A1=nz(r,-4,4);B1=pickOf(r,[2,3,-2,-3]);k=pickOf(r,[2,3,4,-2,-3]);A2=nz(r,-6,6);}while(Math.abs(A1)===1||Math.abs(A2)===1||Math.abs(A1)===Math.abs(A2));return qMulFactor(r,A1,B1,k,A2,x0,y0);},
+ sapp(r,t){t=T_(r,t,4);
+  if(t===0){const y=ri(r,2,15),x=y+ri(r,1,12);return qSumDiff(r,r()<0.5,x,y);}
+  if(t===1){const si=ri(r,0,2),p=ri(r,3,20),q=ri(r,2,15);let a,b,c,d;do{a=ri(r,1,4);b=ri(r,1,4);c=ri(r,1,4);d=ri(r,1,4);}while(a*d-b*c===0);return qShop(r,si,p,q,a,b,c,d,r()<0.5);}
+  if(t===2){const cars=ri(r,3,15),bikes=ri(r,2,14);return qWheels(r,cars,bikes);}
+  const which=ri(r,0,3);const x0=nz(r,-5,5);let y0;do{y0=nz(r,-5,5);}while(y0===x0||y0===-x0);
+  const A1=pickOf(r,[2,3,4,5,-2,-3,-4]);let A2;do{A2=pickOf(r,[2,3,4,5,-2,-3,-4]);}while(Math.abs(A2)===Math.abs(A1));const B=pickOf(r,[2,3,4,5,-2,-3,-4]);let B2;do{B2=pickOf(r,[2,3,4,5,-2,-3,-4]);}while(Math.abs(B2)===Math.abs(B));
+  const A2b=which===0?A2:A2;return qBest(r,which,x0,y0,A1,A2b,B,B2);}
+};
+const B3S=mkBank(G3S,ORDER3S,"s",4);
+const BANK3S=B3S.BANK,PRE3S=B3S.PRE,POST3S=B3S.POST,BYID3S={};BANK3S.forEach(q=>{BYID3S[q.id]=q;});
+
+/* ---------- ثالث: بطاقة تحدّي الإثراء للفترة الثانية ---------- */
+const SKILLS3X2={
+ fn:{name:"تحديات الدوال الخطية",hint:"اربطي بين الميل والمقطع والتوازي والتعامد، وتذكّري أن حاصل ضرب ميلي المستقيمين المتعامدين −١."},
+ inq:{name:"تحديات المتباينات الخطية",hint:"حوّلي المسألة إلى متباينة، وانتبهي لعكس الاتجاه عند الضرب أو القسمة على عدد سالب، وللقيمة المطلقة (حالتان)."},
+ sys:{name:"تحديات أنظمة المعادلات",hint:"سمّي المجهولين واكتبي معادلتين، ثم اختاري طريقة الحل الأنسب، وتحققي من الحل في المعادلتين."}
+};
+const BANK3X2=[
+ {id:"y1",skill:"fn",prompt:`ما معادلة المستقيم العمودي على المستقيم ${STD(3,6,12)} والمار بالنقطة ${PT(2,5)}؟`,opts:[EQy(-2,1,9),EQy(1,2,4),EQy(2,1,1),EQy(2,1,-1)],ans:2,steps:[`ميل المستقيم المعطى = ${RV(-3,6)}`,`ميل العمودي عليه = ${N(2)} (حاصل الضرب ${N(-1)})`,`${N(5)} = ${N(2)} × ٢ + ب ← ب = ${N(1)}`,`المعادلة: ${EQy(2,1,1)}`]},
+ {id:"y2",skill:"fn",prompt:`يوازي مستقيمٌ المستقيمَ المارّ بالنقطتين ${PT(1,3)} و${PT(4,12)}، ويمر بالنقطة ${PT(0,-2)}. عند أي قيمة يقطع المستقيم محور السينات؟`,opts:[N(2),FR(-2,3),N(3),FR(2,3)],ans:3,steps:[`ميل المستقيم المار بالنقطتين = (١٢ − ٣) ÷ (٤ − ١) = ٣`,`المستقيم الموازي له الميل نفسه ويقطع محور الصادات عند ${N(-2)}: ${EQy(3,1,-2)}`,`عند ص = ٠: ${N(3)}س − ٢ = ٠ ← س = ${FR(2,3)}`]},
+ {id:"y3",skill:"fn",prompt:"في سيارة أجرة كانت الأجرة ١٧ ريالاً بعد ٥ كم، و٢٩ ريالاً بعد ٩ كم. إذا زادت الأجرة بالمعدل نفسه فكم تبلغ الأجرة بعد ٢٠ كم؟",opts:[N(62),N(60),N(65),N(58)],ans:0,steps:["الميل = (٢٩ − ١٧) ÷ (٩ − ٥) = ٣ ريالات لكل كم","ب = ١٧ − ٣ × ٥ = ٢ ← ص = ٣س + ٢","عندما س = ٢٠: ص = ٣ × ٢٠ + ٢ = ٦٢ ريالاً"]},
+ {id:"y4",skill:"fn",prompt:`المستقيمان ص = ك س + ${N(3)} و${STD(2,4,7)} متعامدان. ما قيمة ك؟`,opts:[N(-2),FR(1,2),FR(-1,2),N(2)],ans:3,steps:[`ميل المستقيم الثاني = ${RV(-2,4)}`,`ك × ${RV(-2,4)} = ${N(-1)}`,`ك = ${N(2)}`]},
+ {id:"y5",skill:"inq",prompt:"كم عدداً صحيحاً يحقق المتباينة المركبة الآتية؟",eq:`${N(3)} ${OPS.lt} ${LIN(2,-1,"س")} ${OPS.le} ${N(9)}`,opts:[N(4),N(2),N(3),N(5)],ans:2,steps:["أضيفي ١ إلى الأطراف الثلاثة: ٤ < ٢س ≤ ١٠".replace("<",OPS.lt),"اقسمي على ٢: ٢ < س ≤ ٥".replace("<",OPS.lt),"الأعداد الصحيحة: ٣ ، ٤ ، ٥، أي ٣ أعداد"]},
+ {id:"y6",skill:"inq",prompt:"ما مجموعة حل المتباينة الآتية؟",eq:`| ${LIN(2,-3,"س")} | ${OPS.le} ${N(7)}`,opts:[SBin("س",N(-5),"le","le",N(2)),SBor("س",  "le",N(-2),"ge",N(5)),SBin("س",N(-2),"le","le",N(5)),SBin("س",N(-7),"le","le",N(7))],ans:2,steps:[`| ٢س − ٣ | ≤ ٧ تعني ${N(-7)} ≤ ٢س − ٣ ≤ ٧`,`أضيفي ٣: ${N(-4)} ≤ ٢س ≤ ١٠`,`اقسمي على ٢: ${N(-2)} ≤ س ≤ ٥`]},
+ {id:"y7",skill:"inq",prompt:"حصلت طالبة في أربعة اختبارات على ٨٤ و٩٢ و٨٦ و٩٠. ما أقل درجة تحتاجها في الاختبار الخامس ليكون متوسط درجاتها في الاختبارات الخمسة ٩٠ على الأقل؟",opts:[N(96),N(90),N(100),N(98)],ans:3,steps:["مجموع الدرجات الأربع = ٣٥٢","(٣٥٢ + س) ÷ ٥ ≥ ٩٠","٣٥٢ + س ≥ ٤٥٠ ← س ≥ ٩٨","أقل درجة = ٩٨"]},
+ {id:"y8",skill:"sys",prompt:"ما قيمة ك التي لا يكون عندها للنظام الآتي أي حل؟",eq:SYS(STD(2,3,7),`${term(4)} + ك ص = ٩`),opts:[N(9),N(3),N(-6),N(6)],ans:3,steps:["لا يكون للنظام حل عندما يتوازى المستقيمان: الميلان متساويان والمقطعان مختلفان","نسبة معاملي س: ٤ ÷ ٢ = ٢، فلكي يتساوى الميلان يجب أن يكون ك = ٣ × ٢ = ٦","عندها: ٤س + ٦ص = ٩ بينما ضعف الأولى ٤س + ٦ص = ١٤، والحدان المطلقان مختلفان فلا يوجد حل"]},
+ {id:"y9",skill:"sys",prompt:"إذا كان (س ، ص) حلاً للنظام الآتي، فما قيمة س − ص؟",eq:SYS(STD(3,-2,12),STD(5,4,-2)),opts:[N(5),N(-5),N(1),N(-1)],ans:0,steps:["اضربي الأولى في ٢: ٦س − ٤ص = ٢٤","اجمعيها مع الثانية: ١١س = ٢٢ ← س = ٢",`عوّضي: ٣ × ٢ − ٢ص = ١٢ ← ص = ${N(-3)}`,`س − ص = ٢ − (${N(-3)}) = ٥`]},
+ {id:"y10",skill:"sys",prompt:"مجموع عمري أمٍّ وابنتها ٥٢ سنة، وبعد ٦ سنوات يصبح عمر الأم ثلاثة أمثال عمر ابنتها. كم عمر البنت الآن؟",opts:[N(12),N(8),N(14),N(10)],ans:3,steps:["أ + ب = ٥٢ ، أ + ٦ = ٣(ب + ٦)","أ = ٣ب + ١٢، فنعوّض: ٤ب + ١٢ = ٥٢ ← ب = ١٠","عمر البنت ١٠ سنوات، وعمر الأم ٤٢ سنة. التحقق: بعد ٦ سنوات ٤٨ = ٣ × ١٦"]}
+];
+const BYID3X2={};BANK3X2.forEach(q=>{BYID3X2[q.id]=q;});
+const STUDENTS3P2=(typeof window!=="undefined"&&window.__TESTROSTER)||[];
+
 const GR={
  g2:{gk:"2",label:"الثاني المتوسط",title:"الأعداد النسبية",icon:"٢",formula:`${f("١","٢")} + ${f("١","٤")} = ${f("٣","٤")}`,trip:"الأعداد النسبية",key:"remedial-rational-v1",STUDENTS:STUDENTS2,SKILLS:SKILLS2,SYM:SYM2,ORDER:ORDER2,PRE:PRE2,POST:POST2,BANK:BANK2,BYID:BYID2,G:G2},
  g3:{gk:"3",label:"الثالث المتوسط",title:"المعادلات الخطية",icon:"٣",formula:`${N(2)}س + ${N(3)} = ${N(7)}`,trip:TRIP,key:KEY,STUDENTS,SKILLS,SYM,ORDER,PRE,POST,BANK,BYID,G},
  g2r:{gk:"2",label:"الثاني المتوسط",title:"الأعداد الحقيقية ونظرية فيثاغورس",icon:"√",formula:`${PW(3,2)} + ${PW(4,2)} = ${PW(5,2)}`,trip:"الأعداد الحقيقية ونظرية فيثاغورس",key:"remedial-real-v1",STUDENTS:STUDENTS2,SKILLS:SKILLS2R,SYM:SYM2R,ORDER:ORDER2R,PRE:PRE2R,POST:POST2R,BANK:BANK2R,BYID:BYID2R,G:G2R},
  g3x:{gk:"3",enrich:true,label:"الثالث المتوسط",title:"الإثراء: المعادلات الخطية والعلاقات والدوال الخطية",icon:"★",formula:"★ تحدٍّ",trip:"إثراء ثالث متوسط",key:"enrich-g3-v1",STUDENTS:STUDENTS3X,SKILLS:SKILLS3X,SYM:{eq:"=",fn:"د"},ORDER:["eq","fn"],PRE:BANK3X.map(q=>q.id),POST:[],BANK:BANK3X,BYID:BYID3X,G:{}},
  g2x:{gk:"2",enrich:true,label:"الثاني المتوسط",title:"الإثراء: الأعداد النسبية والحقيقية",icon:"★",formula:"★ تحدٍّ",trip:"إثراء ثاني متوسط",key:"enrich-g2-v1",STUDENTS:STUDENTS2X,SKILLS:SKILLS2X,SYM:{rat:"½",real:"√"},ORDER:["rat","real"],PRE:BANK2X.map(q=>q.id),POST:[],BANK:BANK2X,BYID:BYID2X,G:{}},
- g3f:{gk:"3",label:"الثالث المتوسط",title:"العلاقات والدوال الخطية",icon:"د",formula:`د(س) = ${LIN(2,3)}`,trip:"العلاقات والدوال الخطية",key:"remedial-functions-v1",STUDENTS,SKILLS:SKILLS3F,SYM:SYM3F,ORDER:ORDER3F,PRE:PRE3F,POST:POST3F,BANK:BANK3F,BYID:BYID3F,G:G3F}
+ g3f:{gk:"3",label:"الثالث المتوسط",title:"العلاقات والدوال الخطية",icon:"د",formula:`د(س) = ${LIN(2,3)}`,trip:"العلاقات والدوال الخطية",key:"remedial-functions-v1",STUDENTS,SKILLS:SKILLS3F,SYM:SYM3F,ORDER:ORDER3F,PRE:PRE3F,POST:POST3F,BANK:BANK3F,BYID:BYID3F,G:G3F},
+  g3l:{gk:"3",term:"2",label:"الثالث المتوسط",title:"الدوال الخطية",icon:"ص",formula:EQy(2,1,1),trip:"الدوال الخطية - الفترة الثانية",key:"remedial-p2-linear-v1",STUDENTS:STUDENTS3P2,SKILLS:SKILLS3L,SYM:SYM3L,ORDER:ORDER3L,PRE:PRE3L,POST:POST3L,BANK:BANK3L,BYID:BYID3L,G:G3L},
+ g3i:{gk:"3",term:"2",label:"الثالث المتوسط",title:"المتباينات الخطية",icon:"≥",formula:`${term(2)} + ${N(1)} ${OPS.gt} ${N(5)}`,trip:"المتباينات الخطية - الفترة الثانية",key:"remedial-p2-ineq-v1",STUDENTS:STUDENTS3P2,SKILLS:SKILLS3I,SYM:SYM3I,ORDER:ORDER3I,PRE:PRE3I,POST:POST3I,BANK:BANK3I,BYID:BYID3I,G:G3I},
+ g3s:{gk:"3",term:"2",label:"الثالث المتوسط",title:"أنظمة المعادلات الخطية",icon:"✕",formula:`${STD(1,1,5)}`,trip:"أنظمة المعادلات - الفترة الثانية",key:"remedial-p2-systems-v1",STUDENTS:STUDENTS3P2,SKILLS:SKILLS3S,SYM:SYM3S,ORDER:ORDER3S,PRE:PRE3S,POST:POST3S,BANK:BANK3S,BYID:BYID3S,G:G3S},
+ g3x2:{gk:"3",term:"2",enrich:true,label:"الثالث المتوسط",title:"الإثراء: الدوال والمتباينات والأنظمة",icon:"★",formula:"★ تحدٍّ",trip:"إثراء ثالث متوسط - الفترة الثانية",key:"enrich-g3-p2-v1",STUDENTS:STUDENTS3P2,SKILLS:SKILLS3X2,SYM:{fn:"ص",inq:"≥",sys:"✕"},ORDER:["fn","inq","sys"],PRE:BANK3X2.map(q=>q.id),POST:[],BANK:BANK3X2,BYID:BYID3X2,G:{}}
+
 };
 function setGrade(k){const g=GR[k];if(!g)return;S.grade=k;STUDENTS=g.STUDENTS;SKILLS=g.SKILLS;SYM=g.SYM;ORDER=g.ORDER;PRE=g.PRE;POST=g.POST;BANK=g.BANK;BYID=g.BYID;G=g.G;TRIP=g.trip;KEY=g.key;
  const cs=[];STUDENTS.forEach(s=>{if(!cs.includes(s.c))cs.push(s.c);});CLASSES=cs;S.cls="";DB=load();try{localStorage.setItem("remedial-grade",k);}catch(e){}}
