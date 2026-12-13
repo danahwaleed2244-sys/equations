@@ -1799,7 +1799,8 @@ const BANK3X2=[
  {id:"y10",skill:"sys",prompt:"مجموع عمري أمٍّ وابنتها ٥٢ سنة، وبعد ٦ سنوات يصبح عمر الأم ثلاثة أمثال عمر ابنتها. كم عمر البنت الآن؟",opts:[N(12),N(8),N(14),N(10)],ans:3,steps:["أ + ب = ٥٢ ، أ + ٦ = ٣(ب + ٦)","أ = ٣ب + ١٢، فنعوّض: ٤ب + ١٢ = ٥٢ ← ب = ١٠","عمر البنت ١٠ سنوات، وعمر الأم ٤٢ سنة. التحقق: بعد ٦ سنوات ٤٨ = ٣ × ١٦"]}
 ];
 const BYID3X2={};BANK3X2.forEach(q=>{BYID3X2[q.id]=q;});
-const STUDENTS3P2=(typeof window!=="undefined"&&window.__TESTROSTER)||[];
+const STUDENTS3P2=[{n:"أميره بدر المطيري",c:"ثالث/١"},{n:"رهام محمد الزهراني",c:"ثالث/١"},{n:"ريمان نواف الجعيد",c:"ثالث/١"},{n:"فاطمه سطام القثامي",c:"ثالث/١"},{n:"لانا همام العتيبي",c:"ثالث/١"},{n:"نجلاء محمد العصيمي",c:"ثالث/١"},{n:"وسن عادل العتيبي",c:"ثالث/١"},{n:"وسن عبدالله القثامي",c:"ثالث/١"},{n:"ألماس منصور العتيبي",c:"ثالث/٢"},{n:"رتيل حميد المطيري",c:"ثالث/٢"},{n:"ريتال عطيه الحارثي",c:"ثالث/٢"},{n:"ريوف بدر العتيبي",c:"ثالث/٢"}];
+const STUDENTS3P2X=[{n:"ألين عبدالرحمن القثامي",c:"ثالث/١"},{n:"بيلسان فواز الهذلي",c:"ثالث/١"},{n:"تالا سعود الجميعي",c:"ثالث/١"},{n:"تولين أحمد الجعيد",c:"ثالث/١"},{n:"جنى مشعل المطيري",c:"ثالث/١"},{n:"حلا فارس العتيبي",c:"ثالث/١"},{n:"دانه صابر القثامي",c:"ثالث/١"},{n:"دعاء عدنان القثامي",c:"ثالث/١"},{n:"ديالا ماجد العتيبي",c:"ثالث/١"},{n:"سجى صالح الثبيتي",c:"ثالث/١"},{n:"سحر محمد القرني",c:"ثالث/١"},{n:"لوليا عاطف العتيبي",c:"ثالث/١"},{n:"الدانه عيضه القثامي",c:"ثالث/٢"},{n:"تولين خلف الحارثي",c:"ثالث/٢"},{n:"جوري عبدالله القثامي",c:"ثالث/٢"},{n:"رند شرف القثامي",c:"ثالث/٢"},{n:"سجى طلال المطيري",c:"ثالث/٢"},{n:"غنى محمد القثامي",c:"ثالث/٢"}];
 
 const GR={
  g2:{gk:"2",label:"الثاني المتوسط",title:"الأعداد النسبية",icon:"٢",formula:`${f("١","٢")} + ${f("١","٤")} = ${f("٣","٤")}`,trip:"الأعداد النسبية",key:"remedial-rational-v1",STUDENTS:STUDENTS2,SKILLS:SKILLS2,SYM:SYM2,ORDER:ORDER2,PRE:PRE2,POST:POST2,BANK:BANK2,BYID:BYID2,G:G2},
@@ -1811,7 +1812,7 @@ const GR={
   g3l:{gk:"3",term:"2",label:"الثالث المتوسط",title:"الدوال الخطية",icon:"ص",formula:EQy(2,1,1),trip:"الدوال الخطية - الفترة الثانية",key:"remedial-p2-linear-v1",STUDENTS:STUDENTS3P2,SKILLS:SKILLS3L,SYM:SYM3L,ORDER:ORDER3L,PRE:PRE3L,POST:POST3L,BANK:BANK3L,BYID:BYID3L,G:G3L},
  g3i:{gk:"3",term:"2",label:"الثالث المتوسط",title:"المتباينات الخطية",icon:"≥",formula:`${term(2)} + ${N(1)} ${OPS.gt} ${N(5)}`,trip:"المتباينات الخطية - الفترة الثانية",key:"remedial-p2-ineq-v1",STUDENTS:STUDENTS3P2,SKILLS:SKILLS3I,SYM:SYM3I,ORDER:ORDER3I,PRE:PRE3I,POST:POST3I,BANK:BANK3I,BYID:BYID3I,G:G3I},
  g3s:{gk:"3",term:"2",label:"الثالث المتوسط",title:"أنظمة المعادلات الخطية",icon:"✕",formula:`${STD(1,1,5)}`,trip:"أنظمة المعادلات - الفترة الثانية",key:"remedial-p2-systems-v1",STUDENTS:STUDENTS3P2,SKILLS:SKILLS3S,SYM:SYM3S,ORDER:ORDER3S,PRE:PRE3S,POST:POST3S,BANK:BANK3S,BYID:BYID3S,G:G3S},
- g3x2:{gk:"3",term:"2",enrich:true,label:"الثالث المتوسط",title:"الإثراء: الدوال والمتباينات والأنظمة",icon:"★",formula:"★ تحدٍّ",trip:"إثراء ثالث متوسط - الفترة الثانية",key:"enrich-g3-p2-v1",STUDENTS:STUDENTS3P2,SKILLS:SKILLS3X2,SYM:{fn:"ص",inq:"≥",sys:"✕"},ORDER:["fn","inq","sys"],PRE:BANK3X2.map(q=>q.id),POST:[],BANK:BANK3X2,BYID:BYID3X2,G:{}}
+ g3x2:{gk:"3",term:"2",enrich:true,label:"الثالث المتوسط",title:"الإثراء: الدوال والمتباينات والأنظمة",icon:"★",formula:"★ تحدٍّ",trip:"إثراء ثالث متوسط - الفترة الثانية",key:"enrich-g3-p2-v1",STUDENTS:STUDENTS3P2X,SKILLS:SKILLS3X2,SYM:{fn:"ص",inq:"≥",sys:"✕"},ORDER:["fn","inq","sys"],PRE:BANK3X2.map(q=>q.id),POST:[],BANK:BANK3X2,BYID:BYID3X2,G:{}}
 
 };
 function setGrade(k){const g=GR[k];if(!g)return;S.grade=k;STUDENTS=g.STUDENTS;SKILLS=g.SKILLS;SYM=g.SYM;ORDER=g.ORDER;PRE=g.PRE;POST=g.POST;BANK=g.BANK;BYID=g.BYID;G=g.G;TRIP=g.trip;KEY=g.key;
